@@ -56,9 +56,8 @@ Needs `clasp` (Google's command-line tool for Apps Script) and Kevin's Google si
 - Suggest he opens it on his phone and laptop once before sending.
 
 ## Notes
-- The Claude logo in the card's badge came from a third-party logo site (seeklogo), stacked as spark over the word
-  "Claude". If Kevin gets the official file from Anthropic, swap the two `<img src="data:image/svg+xml;base64,...">`
-  in the `.badge` div (spark first, wordmark second). Check Anthropic's partner brand guidelines before a wide send.
+- The Claude logo in the card's badge is the official "Claude logo - Slate" SVG from Anthropic's press kit
+  (anthropic.com/press-kit), used as-is. Check Anthropic's trademark guidelines before a wide send.
 - Write in American English for Kevin.
 - Brand: 4As red #b80000, Night Sky #003d5c, Manrope font. The design lives in a Claude design canvas;
   big visual changes are easier there than in this file.
