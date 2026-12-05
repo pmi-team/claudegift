@@ -315,7 +315,6 @@ class Gift extends Component {
           c.handed = true;
           c.where = 'box';
           Object.assign(c, { x, y: c.rimY - 44, tilt: 0, mode: 'stand', face: 'right', ball: 2, clip: 'inset(-300px -300px 56px -300px)' });
-          this.fx('name', x + 182, c.rimY - 26);
           this.act([{ k: 'awake', dur: 3500 }, { k: 'scratch', dur: 1600 }, { k: 'awake', dur: 3500 }, { k: 'stretch' }, { k: 'settle' }]);
           return;
         }
