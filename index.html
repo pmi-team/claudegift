@@ -211,7 +211,7 @@ class Gift extends Component {
     const ballX = ballP ? ballP.x : Math.max(6, W / 2 - 330 * kp - 22);
     const boxLeft = gx + 30 * k;
     const rimY = gy + 150 * k;
-    const floorY = ground - 92;
+    const floorY = ground - 100;   // paws rest on the same floor as the paper
     const drop = Math.max(0, floorY - (rimY - 44));
     this.syncGeo();
     if (!this._peeking) { this._peeking = true; this.schedulePeek(); }
@@ -531,7 +531,7 @@ class Gift extends Component {
     const c = this._cat;
     if (!c) return;
     this._offers = (this._offers || 0) + 1;
-    const ground = c.floorY + 92;
+    const ground = c.floorY + 100;
     const ox = c.W - c.boxRight > 90 ? c.boxRight + 55 : c.boxLeft > 90 ? c.boxLeft - 55 : c.boxRight - 40;
     this._hand = { t0: performance.now(), id: this._offers, x: ox, y: ground - 8 };
     this.setState({ handAt: performance.now() });
@@ -725,7 +725,7 @@ class Gift extends Component {
       case 'laser': {
         const L = this._laser;
         if (!L) { done = true; break; }
-        const ground = c.floorY + 92;
+        const ground = c.floorY + 100;
         const spot = () => Math.max(4, Math.min(c.W - 154, L.x > c.x + 75 ? L.x - 108 : L.x - 42));
         const moved = () => Math.hypot(L.x - st.lx, L.y - st.ly) > 26;
         st.ph = st.ph || 'chase';
@@ -789,7 +789,7 @@ class Gift extends Component {
   // running through the pile kicks the paper out of his way
   plowPaper(c, now) {
     const dir = c.face === 'right' ? 1 : -1;
-    const ground = c.floorY + 92;
+    const ground = c.floorY + 100;
     for (const p of this._pieces || []) {
       if (p.kind === 'ball' || !(p.settled || p.grounded) || now - (p.plowAt || 0) < 500) continue;
       const cx = p.x + p.w / 2;
@@ -892,7 +892,7 @@ class Gift extends Component {
     if (ballKicked) { this._catTapAt = now; this.chase(); return; }
     if (firstKick) { this._catTapAt = now; this.play(firstKick.x + firstKick.w / 2 + firstKick.vx * 0.8); return; }
     // an open spot beside the box: call him over to the floor below it
-    const ground = c.floorY + 92;
+    const ground = c.floorY + 100;
     const onBox = px > c.boxLeft - 4 && px < c.boxRight + 4 && py > c.rimY - 70 && py < ground - 6;
     if (down && !kicked && !onBox && py > c.rimY - 60 && py < ground + 60) {
       this._catTapAt = now;
