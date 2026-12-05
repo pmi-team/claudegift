@@ -224,6 +224,9 @@ class Gift extends Component {
     const drop = Math.max(0, floorY - (rimY - 44));
     this.syncGeo();
     if (!this._peeking) { this._peeking = true; this.schedulePeek(); }
+    // the laser dot shows up about 10 seconds after the box opens
+    this._timers = this._timers || [];
+    this._timers.push(setTimeout(() => { if (this._cat && !this._hand && !this._laser && !this._offers) this.offerLaser(); }, 8700));
     if (!this._onPtr) {
       this._onPtr = (e) => {
         this._ptr = { x: e.clientX, y: e.clientY };
