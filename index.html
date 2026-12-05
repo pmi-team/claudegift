@@ -306,6 +306,13 @@ class Gift extends Component {
         x = c.inX;
         if (t < S0) { mode = 'land'; face = 'right'; y = c.rimY - 44; }
         else if (t < S0 + 350) { mode = 'stand'; face = 'right'; y = c.rimY - 44; }
+        else if (!c.handed) {
+          c.handed = true;
+          c.where = 'box';
+          Object.assign(c, { x, y: c.rimY - 44, tilt: 0, mode: 'stand', face: 'right', ball: 2, clip: 'inset(-300px -300px 56px -300px)' });
+          this.act([{ k: 'awake', dur: 8000 }, { k: 'stretch' }, { k: 'settle' }]);
+          return;
+        }
         else if (t < T1) {
           mode = 'stretch'; face = 'right';
           const w = t - T0;
@@ -414,6 +421,7 @@ class Gift extends Component {
       { k: 'pose', mode: 'prep', dur: 250, dy: 4 },
       { k: 'arc', x: () => c.inX, to: 'box', dur: 650 },
       { k: 'pose', mode: 'land', dur: 300 },
+      { k: 'awake', dur: 5000 },
       { k: 'stretch' },
       { k: 'settle' }
     ];
@@ -422,7 +430,7 @@ class Gift extends Component {
   // what he does once a little moment is over
   calmSteps() {
     const c = this._cat;
-    return c.where === 'box' ? [{ k: 'settle' }] : [{ k: 'sit', dur: 5000 }].concat(this.homeSteps());
+    return c.where === 'box' ? [{ k: 'awake', dur: 4000 }, { k: 'stretch' }, { k: 'settle' }] : [{ k: 'sit', dur: 6000 }].concat(this.homeSteps());
   }
 
   // hit the paper while he naps: he jumps out, bats a scrap, then goes back to bed
@@ -615,6 +623,12 @@ class Gift extends Component {
         done = t >= st.dur;
         break;
       }
+      case 'awake':
+        mode = 'peek';
+        y = st.sy + (c.rimY - 46 - st.sy) * easeOut(Math.min(1, t / 300));
+        c.calm = true;
+        done = t >= st.dur;
+        break;
       case 'stretch': {
         mode = 'stretch';
         const lift = t < 400 ? easeInOut(t / 400) : t > 1300 ? 1 - easeInOut((t - 1300) / 400) : 1;
@@ -675,7 +689,7 @@ class Gift extends Component {
     const c = this._cat;
     if (!c || !c.asleep) return;
     c.lastTouch = performance.now();
-    this.act([{ k: 'pose', mode: 'peek', dur: 1500, y: c.rimY - 66 }, { k: 'settle' }]);
+    this.act([{ k: 'pose', mode: 'peek', dur: 2800, y: c.rimY - 66 }, { k: 'settle' }]);
   }
 
   // swipe or tap through the pile to send scraps flying
