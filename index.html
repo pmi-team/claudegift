@@ -18,9 +18,9 @@ a{color:#ffffff}a:hover{color:#afd7e8}
 .pop{animation:pop 900ms cubic-bezier(.2,.9,.25,1) both}
 @keyframes nudge{0%,76%,100%{transform:rotate(0)}82%{transform:rotate(-3deg)}88%{transform:rotate(3deg)}94%{transform:rotate(-1.5deg)}}
 .nudge{animation:nudge 2.8s ease-in-out infinite;transform-origin:50% 92%}
-.press{transition:transform 140ms ease}.stagebox{display:block;width:360px;height:360px}.scaler{width:360px;height:360px;transform-origin:0 0}
+.press{transition:transform 140ms ease}.stagebox{display:block;width:360px;height:360px}.scaler{width:360px;height:360px;transform-origin:0 0;pointer-events:none}
 @media (max-width:420px){.stagebox{width:300px;height:300px}.scaler{transform:scale(.8333)}}@media (max-width:340px){.stagebox{width:264px;height:264px}.scaler{transform:scale(.7333)}}
-.gift{cursor:pointer}
+.gift{cursor:pointer;outline:none;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}.gift *{-webkit-user-select:none;user-select:none}.gift:focus:not(:focus-visible){outline:none}*{-webkit-tap-highlight-color:transparent}
 .gift:active .press{transform:scale(.95)}
 .gift:focus-visible,.again:focus-visible{outline:3px solid #afd7e8;outline-offset:10px}
 .again:hover{background:#ffffff !important;color:#003d5c !important}
@@ -182,7 +182,7 @@ class Gift extends Component {
     const drop = Math.max(0, floorY - (rimY - 44));
     this._cat = {
       t0: performance.now(), boxLeft, rimY, floorY,
-      inX: boxLeft + 150 * k - 75, land: ballX + 26, boxRight: boxLeft + 300 * k,
+      inX: boxLeft + 150 * k - 75, land: ballX + 26, boxRight: boxLeft + 300 * k, W,
       leapDur: Math.min(1000, 620 + drop * 0.6), hop: drop / 4 + 70,
       x: boxLeft + 75, y: rimY + 6, tilt: 0, mode: 'peek', clip: 'none', ball: 0, on: true
     };
@@ -194,6 +194,7 @@ class Gift extends Component {
 
   catFrame(now) {
     const c = this._cat;
+    if (c.playAt) return this.playFrame(now);
     // keep peeking until the floor is on screen, so nobody misses the jump
     if (now - c.t0 >= 1600 && !c.jumped) {
       const sc = this._sceneEl;
@@ -209,6 +210,7 @@ class Gift extends Component {
     const easeInOut = (u) => (u < 0.5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2);
     const L = 1850 + c.leapDur;       // touchdown time
     let x = c.inX, y = c.rimY - 44, tilt = 0, mode = 'peek', ball = 0, face = 'left';
+    let inBox = true;                 // is any of the cat behind the box's front?
     if (t < 450) {
       y = c.rimY + 6 - easeOut(seg(0, 450)) * 50;
     } else if (t < 1650) {
@@ -224,9 +226,11 @@ class Gift extends Component {
       const slope = (y1 - y0) - 4 * c.hop * (1 - 2 * u);
       tilt = Math.max(-38, Math.min(38, slope * 0.05));
       mode = 'leap';
+      inBox = u < Math.max(0, Math.min(1, (4 * c.hop - (y1 - y0)) / (8 * c.hop)));   // until the top of the jump
     } else {
+      inBox = false;
       const R0 = L + 4100;                         // comes back from the left
-      const hopX = c.boxLeft - 150 + 6;            // spot beside the box
+      const hopX = Math.max(4, c.boxLeft - 150 + 6); // spot beside the box, kept on screen
       const R1 = R0 + Math.max(700, (hopX + 200) / 0.42);
       const H0 = R1 + 500, H1 = H0 + 650;          // hop into the box
       const S0 = H1 + 300;                         // in the box
@@ -253,7 +257,9 @@ class Gift extends Component {
         tilt = Math.max(-38, Math.min(38, ((y1 - y0) - 4 * h * (1 - 2 * u)) * 0.05));
         mode = 'leap';
         face = 'right';
+        inBox = u > Math.max(0, Math.min(1, (4 * h - (y1 - y0)) / (8 * h)));   // once he's dropping in
       } else {
+        inBox = true;
         x = c.inX;
         if (t < S0) { mode = 'land'; face = 'right'; y = c.rimY - 44; }
         else if (t < S0 + 350) { mode = 'stand'; face = 'right'; y = c.rimY - 44; }
@@ -287,11 +293,109 @@ class Gift extends Component {
     }
     let clip = 'none';
     // the box's front hides whatever part of the cat is inside it
-    if (x + 75 > c.boxLeft - 6 && x + 75 < c.boxRight + 6) {
+    if (inBox && x + 75 > c.boxLeft - 6 && x + 75 < c.boxRight + 6) {
       const below = Math.max(0, y + 100 - c.rimY);
       clip = 'inset(-300px -300px ' + below.toFixed(1) + 'px -300px)';
     }
     Object.assign(c, { x, y, tilt, mode, ball, clip, face });
+  }
+
+  // hit the paper while he naps: he jumps out, bats a scrap, then goes back to bed
+  play(targetX) {
+    const c = this._cat;
+    if (!c || !c.asleep || c.playAt) return;
+    c.asleep = false;
+    c.wakeAt = null;
+    c.idle = false;
+    c.playAt = performance.now();
+    c.pFace = targetX > c.inX + 75 ? 'right' : 'left';
+    c.pLand = Math.max(4, Math.min(c.W - 154, targetX - 75));
+    c.pKicked = false;
+    if (!this._raf) {
+      this._last = null;
+      this._raf = requestAnimationFrame((t) => this.tick(t));
+    }
+  }
+
+  batNearest(c, x, face) {
+    const px = x + (face === 'right' ? 105 : 45);
+    let best = null, bestD = 260;
+    for (const p of this._pieces || []) {
+      if (p.kind === 'ball') continue;
+      const d = Math.abs(p.x + p.w / 2 - px);
+      if (d < bestD) { best = p; bestD = d; }
+    }
+    if (!best) return;
+    best.vx = (face === 'right' ? 1 : -1) * (320 + Math.random() * 220);
+    best.vy = -(480 + Math.random() * 260);
+    best.vr = (Math.random() < 0.5 ? -1 : 1) * (400 + Math.random() * 400);
+    best.grounded = false;
+    best.settled = false;
+  }
+
+  playFrame(now) {
+    const c = this._cat;
+    const p = now - c.playAt;
+    const seg = (a, b) => Math.max(0, Math.min(1, (p - a) / (b - a)));
+    const easeOut = (u) => 1 - Math.pow(1 - u, 3);
+    const easeInOut = (u) => (u < 0.5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2);
+    const arc = (u, x0, y0, x1, y1, h) => {
+      const apex = Math.max(0, Math.min(1, (4 * h - (y1 - y0)) / (8 * h)));
+      return {
+        x: x0 + (x1 - x0) * u,
+        y: y0 + (y1 - y0) * u - 4 * h * u * (1 - u),
+        tilt: Math.max(-38, Math.min(38, ((y1 - y0) - 4 * h * (1 - 2 * u)) * 0.05)),
+        apex
+      };
+    };
+    const backFace = c.pLand < c.inX ? 'right' : 'left';
+    const backX = backFace === 'right' ? Math.max(4, c.boxLeft - 150 + 6) : Math.min(c.W - 154, c.boxRight + 6);
+    const R1 = 2800 + Math.max(300, Math.abs(backX - c.pLand) / 0.4);
+    const H0 = R1 + 250, H1 = H0 + 650;
+    let x = c.inX, y = c.rimY - 50, tilt = 0, mode = 'peek', face = c.pFace, inBox = true;
+    if (p < 350) {
+      y = c.rimY - 50 - 14 * easeOut(seg(0, 350));
+    } else if (p < 550) {
+      mode = 'prep';
+      y = c.rimY - 62;
+    } else if (p < 1200) {
+      const u = seg(550, 1200);
+      const a = arc(u, c.inX, c.rimY - 62, c.pLand, c.floorY, Math.max(60, (c.floorY - c.rimY + 62) / 4 + 70));
+      x = a.x; y = a.y; tilt = a.tilt; mode = 'leap'; inBox = u < a.apex;
+    } else if (p < H0) {
+      inBox = false;
+      x = c.pLand;
+      y = c.floorY;
+      if (p < 1450) mode = 'land';
+      else if (p < 2000) mode = 'wiggle';
+      else if (p < 2450) {
+        mode = 'swat';
+        if (p > 2130 && !c.pKicked) { c.pKicked = true; this.batNearest(c, x, face); }
+      } else if (p < 2800) mode = 'stand';
+      else if (p < R1) { mode = 'run'; face = backFace; x = c.pLand + (backX - c.pLand) * easeInOut(seg(2800, R1)); }
+      else { mode = 'prep'; face = backFace; x = backX; y = c.floorY + 4; }
+    } else if (p < H1) {
+      const u = seg(H0, H1);
+      const a = arc(u, backX, c.floorY, c.inX, c.rimY - 44, Math.max(60, (c.floorY - c.rimY + 44) / 2 + 70));
+      x = a.x; y = a.y; tilt = a.tilt; mode = 'leap'; face = backFace; inBox = u > a.apex;
+    } else {
+      face = backFace;
+      const T0 = H1 + 300, T1 = T0 + 1700;         // stretch again before bed
+      if (p < T0) { mode = 'land'; y = c.rimY - 44; }
+      else if (p < T1) {
+        mode = 'stretch';
+        const w = p - T0;
+        const lift = w < 400 ? easeInOut(w / 400) : w > 1300 ? 1 - easeInOut((w - 1300) / 400) : 1;
+        y = c.rimY - 44 - 30 * lift;
+      }
+      else if (p < T1 + 1000) { mode = 'sleep'; y = c.rimY - 44 - 6 * easeInOut(seg(T1, T1 + 1000)); }
+      else { mode = 'sleep'; y = c.rimY - 50; c.playAt = null; c.asleep = true; c.idle = true; }
+    }
+    let clip = 'none';
+    if (inBox && x + 75 > c.boxLeft - 6 && x + 75 < c.boxRight + 6) {
+      clip = 'inset(-300px -300px ' + Math.max(0, y + 100 - c.rimY).toFixed(1) + 'px -300px)';
+    }
+    Object.assign(c, { x, y, tilt, mode, clip, face });
   }
 
   wakeCat() {
@@ -318,7 +422,7 @@ class Gift extends Component {
     const down = e.type === 'pointerdown';
     if (!down && Math.abs(pvx) < 150) return;
     const reach = down ? 70 : 40;
-    let kicked = false;
+    let kicked = false, firstKick = null;
     for (const p of this._pieces) {
       if (p.kind === 'ball' || !(p.settled || p.grounded)) continue;
       const cx = p.x + p.w / 2, cy = p.y + p.h / 2;
@@ -330,11 +434,13 @@ class Gift extends Component {
       p.grounded = false;
       p.settled = false;
       kicked = true;
+      if (!firstKick) firstKick = p;
     }
     if (kicked && !this._raf) {
       this._last = null;
       this._raf = requestAnimationFrame((t) => this.tick(t));
     }
+    if (kicked && firstKick) this.play(firstKick.x + firstKick.w / 2 + firstKick.vx * 0.8);
   }
 
   tick(now) {
