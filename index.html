@@ -186,6 +186,12 @@ class Gift extends Component {
         clip: kind === 'rib' ? 'none' : crumple(i, kind === 'ball'),
         cls: kind === 'rib' ? 'rib' : (kind === 'ball' ? 'ball' : 'scrap') + ' cr' + (i % 3)
       };
+      if (kind === 'rib') {
+        // the bow pops up and sails off the side of the screen
+        if (reduce) return;
+        const dir = rnd(i, 8) < 0.5 ? -1 : 1;
+        Object.assign(piece, { fly: true, gy: 1e9, vx: dir * (620 + rnd(i, 9) * 160), vy: -640, vr: dir * 380 });
+      }
       if (reduce) Object.assign(piece, { x: tx, y: restY, rot: r, settled: true, start: now });
       this._pieces.push(piece);
     });
@@ -914,6 +920,15 @@ class Gift extends Component {
       busy = true;
       if (now < p.start) continue;
       p.live = true;
+      if (p.fly) {
+        p.vy += G * dt;
+        p.x += p.vx * dt;
+        p.y += p.vy * dt;
+        p.rot += p.vr * dt;
+        const sr = this._sceneEl ? this._sceneEl.getBoundingClientRect() : { left: 0, top: 0 };
+        if (p.x > window.innerWidth - sr.left + 40 || p.x + p.w < -sr.left - 40 || p.y > window.innerHeight - sr.top + 40) p.gone = true;
+        continue;
+      }
       if (!p.grounded) {
         p.vy += G * dt;
         p.vx *= Math.pow(0.85, dt);
@@ -949,6 +964,7 @@ class Gift extends Component {
         }
       }
     }
+    if ((this._pieces || []).some((p) => p.gone)) this._pieces = this._pieces.filter((p) => !p.gone);
     this.setState({ frame: now });
     this._raf = busy ? requestAnimationFrame((t) => this.tick(t)) : null;
   }
