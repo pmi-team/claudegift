@@ -330,10 +330,10 @@ class Gift extends Component {
           const lift = w < 400 ? easeInOut(w / 400) : w > 1300 ? 1 - easeInOut((w - 1300) / 400) : 1;
           y = c.rimY - 44 - 30 * lift;
         }
-        else if (t < S1) { mode = 'sleep'; y = c.rimY - 44 - 14 * easeInOut(seg(T1, S1)); }
+        else if (t < S1) { mode = 'sleep'; y = c.rimY - 44 - 24 * easeInOut(seg(T1, S1)); }
         else {
           mode = 'sleep';
-          y = c.rimY - 58;
+          y = c.rimY - 68;
           c.asleep = true;
           c.where = 'box';
           c.calm = true;
@@ -343,7 +343,7 @@ class Gift extends Component {
             if (w < 1700) {
               mode = 'peek';
               const lift = w < 250 ? easeOut(w / 250) : w < 1350 ? 1 : 1 - easeInOut((w - 1350) / 350);
-              y = c.rimY - 58 - 16 * lift;
+              y = c.rimY - 68 - 10 * lift;
             } else {
               c.wakeAt = null;
               c.idle = true;
@@ -769,7 +769,7 @@ class Gift extends Component {
       }
       case 'settle':
         mode = 'sleep';
-        y = st.sy + (c.rimY - 58 - st.sy) * easeInOut(Math.min(1, t / 700));
+        y = st.sy + (c.rimY - 68 - st.sy) * easeInOut(Math.min(1, t / 700));
         if (t >= 700) {
           done = true;
           c.asleep = true;
@@ -1101,7 +1101,7 @@ class Gift extends Component {
       dotT: this._laser ? this._laser.y.toFixed(1) + 'px' : '0px',
       pawsOn: !!(c && c.asleep),
       pawsT: c ? 'translate(' + (c.x + (c.face === 'right' ? 116 : 34) - 22).toFixed(0) + 'px, ' + (c.rimY - 6).toFixed(0) + 'px)' : 'none',
-      zzT: c ? 'translate(' + (c.x + (c.face === 'right' ? 132 : 2)).toFixed(0) + 'px, ' + (c.rimY - 48).toFixed(0) + 'px)' : 'none',
+      zzT: c ? 'translate(' + (c.x + (c.face === 'right' ? 132 : 2)).toFixed(0) + 'px, ' + (c.rimY - 58).toFixed(0) + 'px)' : 'none',
       done: step >= 4,
       showHint: step < 4,
       hint: hints[step],
