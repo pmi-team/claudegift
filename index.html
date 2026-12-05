@@ -45,6 +45,8 @@ a{color:#ffffff}a:hover{color:#afd7e8}
 .cat.sleep .eyes{animation:none;transform:scaleY(.12)}.cat.sleep .head{transform:rotate(10deg) translateY(4px)}.cat.sleep .cbody{animation:breathe 2.6s ease-in-out infinite}@keyframes breathe{50%{transform:scale(1.02,1.05)}}
 @keyframes zz{0%{opacity:0;transform:translate(0,0) scale(.6)}20%{opacity:.9}100%{opacity:0;transform:translate(20px,-24px) scale(1.15)}}.zz{position:absolute;font-weight:800;color:#ffffff;text-shadow:0 2px 6px rgba(0,12,20,.5);animation:zz 2.4s ease-out infinite}
 .badge{animation:badge 950ms cubic-bezier(.2,1.5,.4,1) 600ms both}@keyframes badge{0%{opacity:0;transform:translateY(160px) scale(.2) rotate(-40deg)}50%{opacity:1}100%{opacity:1;transform:none}}
+.cat.purr .eyes{animation:none;transform:scaleY(.12)}.cat.purr .cbody{animation:purr .08s linear infinite alternate}@keyframes purr{to{transform:translateX(.7px)}}.cat.purr .head{transform:rotate(9deg) translateY(3px)}.cat.sit .cbody{transform:translateY(14px)}.cat.sit .lf{transform:rotate(-78deg)}.cat.sit .lf .kn{transform:rotate(10deg)}.cat.sit .lb{transform:rotate(78deg)}.cat.sit .lb .kn{transform:rotate(-70deg)}.cat.sit .head{animation:tilt 1.5s ease-in-out infinite alternate}.cat.sneeze .head{animation:sneeze .95s ease-in-out both}@keyframes sneeze{0%{transform:none}30%{transform:translate(-3px,-3px) rotate(-14deg)}42%{transform:translate(4px,3px) rotate(12deg)}62%{transform:translate(1px,1px) rotate(3deg)}100%{transform:none}}.cat.sneeze .eyes{animation:none;transform:scaleY(.15)}.cat.belly .cbody{transform:rotate(180deg)}.cat.belly .lg{animation:paddle .42s ease-in-out infinite alternate}.cat.belly .near{animation-delay:-.21s}@keyframes paddle{from{transform:rotate(-24deg)}to{transform:rotate(20deg)}}.cat.belly .kn{transform:rotate(-30deg)}.cat.belly .eyes{animation:none;transform:scaleY(.12)}.cat.belly .cbody,.cat.sit .cbody,.cat.sit .lg,.cat.sit .kn{transition-duration:.4s}
+.fx{position:absolute;pointer-events:none;transform:translate(-50%,-50%);font-family:Manrope,system-ui,sans-serif;font-weight:800;white-space:nowrap;line-height:1}.fx-heart{color:#e58888;font-size:20px;animation:fxh 1.4s ease-out forwards}@keyframes fxh{0%{opacity:0;transform:translate(-50%,-50%) scale(.4)}15%{opacity:1;transform:translate(-50%,-70%) scale(1)}100%{opacity:0;transform:translate(calc(-50% + var(--dx)),calc(-50% - 64px)) scale(1.1)}}.fx-achoo{color:#ffffff;font-size:14px;animation:fxa 1.1s ease-out forwards}@keyframes fxa{0%{opacity:0;transform:translate(-50%,-50%) scale(.5)}20%{opacity:1;transform:translate(-50%,-80%) scale(1.1)}100%{opacity:0;transform:translate(-50%,-180%) scale(1)}}.fx-ping{width:34px;height:12px;border:2px solid rgba(255,255,255,.75);border-radius:50%;animation:fxp .7s ease-out forwards}@keyframes fxp{from{opacity:1;transform:translate(-50%,-50%) scale(.3)}to{opacity:0;transform:translate(-50%,-50%) scale(1.6)}}
 @media (prefers-reduced-motion: reduce){.pop,.nudge,.zz,.badge,.cat,.cat *,.hit1,.hit2{animation:none !important}}
 </style>
 </head>
@@ -59,7 +61,7 @@ return { html: fe, render: M, Component: d };
 
 // stage, dx from center, rest height above the floor, w, h, rest angle, kind
 const PILE = [
-  [1, 40, 0, 104, 54, -4, 'rib'],
+  [1, 40, 0, 180, 86, -4, 'rib'],
   [2, -330, 0, 44, 44, 0, 'ball'],
   [2, -245, 0, 58, 48, -12, 'scrap'], [2, -196, 4, 52, 44, 20, 'scrap'], [2, -150, 0, 62, 50, 6, 'scrap'], [2, -214, 36, 50, 42, -24, 'scrap'],
   [3, 150, 0, 64, 52, 10, 'scrap'], [3, 202, 6, 56, 46, -16, 'scrap'], [3, 250, 0, 60, 50, 28, 'scrap'], [3, 214, 40, 48, 40, -6, 'scrap'],
@@ -89,7 +91,7 @@ const CAT_TAILS = {
   slow: { dur: '5s', d: ['M32 55 C 20 47, 10 35, 13 23 C 15 14, 22 9, 28 10', 'M32 55 C 25 45, 21 31, 25 20 C 28 12, 35 9, 39 12'] }
 };
 const catTailEl = (mode) => {
-  const k = mode === 'run' || mode === 'leap' ? 'stream' : mode === 'wiggle' ? 'quick' : mode === 'stretch' ? 'stretch' : mode === 'sleep' ? 'slow' : 'sway';
+  const k = mode === 'run' || mode === 'leap' ? 'stream' : mode === 'wiggle' ? 'quick' : mode === 'stretch' ? 'stretch' : mode === 'sleep' || mode === 'purr' ? 'slow' : mode === 'belly' ? 'quick' : 'sway';
   const t = CAT_TAILS[k];
   const vals = t.d[0] + ';' + t.d[1] + ';' + t.d[0];
   const anim = html`<animate attributeName="d" values=${vals} dur=${t.dur} repeatCount="indefinite" calcMode="spline" keyTimes="0;0.5;1" keySplines="0.45 0 0.55 1;0.45 0 0.55 1"></animate>`;
@@ -115,7 +117,32 @@ const rnd = (i, k) => { const v = Math.sin(i * 12.9898 + k * 78.233) * 43758.545
 class Gift extends Component {
   componentWillUnmount() {
     (this._timers || []).forEach(clearTimeout);
+    if (this._onPtr) { window.removeEventListener('pointermove', this._onPtr); window.removeEventListener('pointerdown', this._onPtr); }
+    if (this._onResize) window.removeEventListener('resize', this._onResize);
     if (this._raf) cancelAnimationFrame(this._raf);
+  }
+
+  syncGeo() {
+    if (!this._sceneEl || (!this._cat && !(this._pieces || []).length)) return false;
+    const { W, k, gx, gy, ground } = this.geo();
+    const cur = { cx: gx + 180 * k, rim: gy + 150 * k, ground };
+    const ref = this._geoRef;
+    this._geoRef = cur;
+    if (!ref) return false;
+    const dx = cur.cx - ref.cx, dy = cur.rim - ref.rim, dg = cur.ground - ref.ground;
+    if (Math.abs(dx) < 0.5 && Math.abs(dy) < 0.5 && Math.abs(dg) < 0.5) return false;
+    for (const p of this._pieces || []) { p.x = Math.max(0, Math.min(W - p.w, p.x + dx)); p.y += dg; p.gy += dg; }
+    const c = this._cat;
+    if (c) {
+      c.rimY += dy; c.floorY += dg; c.boxLeft += dx; c.boxRight += dx; c.inX += dx; c.land += dx; c.W = W;
+      c.x += dx; c.y += c.where === 'floor' ? dg : dy;
+      if (c.st) {
+        c.st.sx += dx; c.st.sy += c.where === 'floor' ? dg : dy;
+        if (typeof c.st.x === 'number') c.st.x += dx;
+        if (typeof c.st.y1 === 'number') c.st.y1 += c.st.to === 'floor' ? dg : dy;
+      }
+    }
+    return true;
   }
 
   geo() {
@@ -130,6 +157,7 @@ class Gift extends Component {
   }
 
   launch(stage) {
+    this.syncGeo();
     const { W, k, gx, gy, kp, ks, ground } = this.geo();
     this._k = k;
     const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -138,11 +166,12 @@ class Gift extends Component {
     PILE.forEach((p, i) => {
       if (p[0] !== stage) return;
       const [, dx, b0, w0, h0, r, kind] = p;
-      const w = w0 * ks, h = h0 * ks, b = b0 * ks;
+      const kk = kind === 'rib' ? k : ks;               // the bow keeps the same size it had on the box
+      const w = w0 * kk, h = h0 * kk, b = b0 * kk;
       const tx = kind === 'ball' ? Math.max(6, W / 2 + dx * kp - w / 2) : W / 2 + dx * kp - w / 2;
       const restY = ground - b - h;
       const x0 = kind === 'rib' ? gx + 180 * k - w / 2 : gx + (ORIGIN_X[stage] + (rnd(i, 1) - 0.5) * 80) * k - w / 2;
-      const y0 = kind === 'rib' ? gy + 98 * k - h / 2 : gy + (120 + rnd(i, 2) * 150) * k - h / 2;
+      const y0 = kind === 'rib' ? gy + 91 * k - h / 2 : gy + (120 + rnd(i, 2) * 150) * k - h / 2;
       const vy = -(420 + rnd(i, 3) * 380);
       const t = (-vy + Math.sqrt(vy * vy + 2 * G * Math.max(40, restY - y0))) / G;
       const piece = {
@@ -180,6 +209,20 @@ class Gift extends Component {
     const rimY = gy + 150 * k;
     const floorY = ground - 92;
     const drop = Math.max(0, floorY - (rimY - 44));
+    this.syncGeo();
+    if (!this._peeking) { this._peeking = true; this.schedulePeek(); }
+    if (!this._onPtr) {
+      this._onPtr = (e) => {
+        this._ptr = { x: e.clientX, y: e.clientY };
+        if (!this._raf && !this._ptrRaf && this._cat) {
+          this._ptrRaf = requestAnimationFrame(() => { this._ptrRaf = null; this.setState({ ptrAt: performance.now() }); });
+        }
+      };
+      window.addEventListener('pointermove', this._onPtr, { passive: true });
+      this._onResize = () => { if (this.syncGeo() && !this._raf) this.setState({ geoAt: performance.now() }); };
+      window.addEventListener('resize', this._onResize);
+      window.addEventListener('pointerdown', this._onPtr, { passive: true });
+    }
     this._cat = {
       t0: performance.now(), boxLeft, rimY, floorY,
       inX: boxLeft + 150 * k - 75, land: ballX + 26, boxRight: boxLeft + 300 * k, W,
@@ -194,7 +237,7 @@ class Gift extends Component {
 
   catFrame(now) {
     const c = this._cat;
-    if (c.playAt) return this.playFrame(now);
+    if (c.q || c.st) return this.actFrame(now);
     // keep peeking until the floor is on screen, so nobody misses the jump
     if (now - c.t0 >= 1600 && !c.jumped) {
       const sc = this._sceneEl;
@@ -274,6 +317,9 @@ class Gift extends Component {
           mode = 'sleep';
           y = c.rimY - 50;
           c.asleep = true;
+          c.where = 'box';
+          c.calm = true;
+          if (!c.sleptAt) c.sleptAt = now;
           if (c.wakeAt) {
             const w = now - c.wakeAt;
             if (w < 1700) {
@@ -300,21 +346,313 @@ class Gift extends Component {
     Object.assign(c, { x, y, tilt, mode, ball, clip, face });
   }
 
-  // hit the paper while he naps: he jumps out, bats a scrap, then goes back to bed
-  play(targetX) {
-    const c = this._cat;
-    if (!c || !c.asleep || c.playAt) return;
-    c.asleep = false;
-    c.wakeAt = null;
-    c.idle = false;
-    c.playAt = performance.now();
-    c.pFace = targetX > c.inX + 75 ? 'right' : 'left';
-    c.pLand = Math.max(4, Math.min(c.W - 154, targetX - 75));
-    c.pKicked = false;
+  kickLoop() {
     if (!this._raf) {
       this._last = null;
       this._raf = requestAnimationFrame((t) => this.tick(t));
     }
+  }
+
+  // start a list of steps for the cat; replaces whatever he was doing
+  act(steps) {
+    const c = this._cat;
+    if (!c) return;
+    c.asleep = false;
+    c.wakeAt = null;
+    c.idle = false;
+    c.calm = false;
+    c.q = steps.slice();
+    c.st = null;
+    this.kickLoop();
+  }
+
+  // little hearts, a sneeze, a tap ripple
+  fx(kind, x, y) {
+    const now = performance.now();
+    this._fx = (this._fx || []).filter((f) => now - f.t0 < 2200);
+    this._fxId = (this._fxId || 0) + 1;
+    this._fx.push({ id: this._fxId, kind, x, y, t0: now, dx: Math.round((Math.random() - 0.5) * 30) });
+    if (!this._raf) this.setState({ fxAt: now });
+  }
+
+  headPos() {
+    const c = this._cat;
+    return { x: c.x + (c.face === 'right' ? 116 : 34), y: c.y + 24 };
+  }
+
+  ballPiece() {
+    return (this._pieces || []).find((p) => p.kind === 'ball');
+  }
+
+  // where to stand so a paw reaches the ball
+  ballSpot() {
+    const c = this._cat, b = this.ballPiece();
+    if (!b) return c.x;
+    const bx = b.x + b.w / 2;
+    const x = bx > c.x + 75 ? bx - 112 : bx - 38;
+    return Math.max(4, Math.min(c.W - 154, x));
+  }
+
+  // steps out of the box to a spot on the floor
+  outSteps(x) {
+    const c = this._cat;
+    return [
+      { k: 'pose', mode: 'peek', dur: 300, y: c.rimY - 64 },
+      { k: 'pose', mode: 'prep', dur: 200, y: c.rimY - 62 },
+      { k: 'arc', x, to: 'floor', dur: 650 },
+      { k: 'pose', mode: 'land', dur: 250 }
+    ];
+  }
+
+  // back to the box: run beside it, hop in, stretch, curl up
+  homeSteps() {
+    const c = this._cat;
+    const side = () => (c.x + 75 < (c.boxLeft + c.boxRight) / 2 ? Math.max(4, c.boxLeft - 150 + 6) : Math.min(c.W - 154, c.boxRight + 6));
+    return [
+      { k: 'run', x: side, speed: 0.42 },
+      { k: 'pose', mode: 'stand', dur: 200 },
+      { k: 'pose', mode: 'prep', dur: 250, dy: 4 },
+      { k: 'arc', x: () => c.inX, to: 'box', dur: 650 },
+      { k: 'pose', mode: 'land', dur: 300 },
+      { k: 'stretch' },
+      { k: 'settle' }
+    ];
+  }
+
+  // what he does once a little moment is over
+  calmSteps() {
+    const c = this._cat;
+    return c.where === 'box' ? [{ k: 'settle' }] : [{ k: 'sit', dur: 5000 }].concat(this.homeSteps());
+  }
+
+  // hit the paper while he naps: he jumps out, bats a scrap, then goes back to bed
+  play(targetX) {
+    const c = this._cat;
+    if (!c || !c.calm) return;
+    const x = Math.max(4, Math.min(c.W - 154, targetX - 75));
+    const go = c.where === 'box' ? this.outSteps(x) : [{ k: 'run', x, speed: 0.42 }];
+    this.act(go.concat([
+      { k: 'pose', mode: 'wiggle', dur: 550 },
+      { k: 'swat', target: 'scrap' },
+      { k: 'pose', mode: 'stand', dur: 350 }
+    ], this.homeSteps()));
+  }
+
+  // fling the ball: he chases it, pounces and bats it back, a few times
+  chase() {
+    const c = this._cat;
+    if (!c || !this.ballPiece()) return;
+    c.chases = 0;
+    const go = c.where === 'box' ? this.outSteps(this.ballSpot()) : [];
+    this.act(go.concat(this.pounceSteps()));
+  }
+
+  pounceSteps() {
+    const c = this._cat;
+    return [
+      { k: 'run', x: () => this.ballSpot(), speed: 0.48, faceBall: true },
+      { k: 'pose', mode: 'wiggle', dur: 500 },
+      { k: 'arc', x: () => this.ballSpot(), to: 'floor', dur: 360, h: 26 },
+      { k: 'swat', target: 'ball' },
+      { k: 'pose', mode: 'stand', dur: 500 },
+      { k: 'do', fn: () => {
+        c.chases = (c.chases || 0) + 1;
+        c.q = c.chases < 3 ? this.pounceSteps() : [{ k: 'sit', dur: 3000 }].concat(this.homeSteps());
+      } }
+    ];
+  }
+
+  // tap an empty spot on the floor: he trots over and sits there
+  callTo(px) {
+    const c = this._cat;
+    const x = Math.max(4, Math.min(c.W - 154, px - 75));
+    const go = c.where === 'box' ? this.outSteps(x) : [{ k: 'run', x, speed: 0.34 }];
+    this.act(go.concat([{ k: 'pose', mode: 'stand', dur: 250 }, { k: 'sit', dur: 6000 }], this.homeSteps()));
+  }
+
+  // which part of the cat is under the pointer
+  catHit(px, py) {
+    const c = this._cat;
+    if (!c || !c.on) return null;
+    if (c.where === 'box' && py > c.rimY + 4) return null;
+    let lx = px - c.x;
+    const ly = py - c.y;
+    if (c.face !== 'right') lx = 150 - lx;
+    if (c.mode === 'belly') return lx > 10 && lx < 140 && ly > 30 && ly < 130 ? 'body' : null;
+    if ((lx - 116) * (lx - 116) + (ly - 38) * (ly - 38) < 24 * 24) return 'head';
+    if (lx > 14 && lx < 112 && ly > 26 && ly < 78) return 'body';
+    return null;
+  }
+
+  touchCat(part) {
+    const c = this._cat;
+    const now = performance.now();
+    c.lastTouch = now;
+    if (part === 'head') {
+      this.act([{ k: 'sneeze', dur: 950 }].concat(this.calmSteps()));
+      return;
+    }
+    c.pets = now - (c.petAt || 0) < 2500 ? (c.pets || 0) + 1 : 1;
+    c.petAt = now;
+    const h = this.headPos();
+    this.fx('heart', h.x, h.y);
+    if (c.pets >= 3) {
+      c.pets = 0;
+      this.act([{ k: 'belly', dur: 2800 }].concat(this.calmSteps()));
+    } else {
+      this.act([{ k: 'purr', dur: 1700 }].concat(this.calmSteps()));
+    }
+  }
+
+  // every so often, while napping alone, he peeks out to check on you
+  schedulePeek() {
+    this._timers = this._timers || [];
+    this._timers.push(setTimeout(() => {
+      const c = this._cat;
+      if (!c) return;
+      const now = performance.now();
+      const quiet = now - Math.max(c.lastTouch || 0, c.sleptAt || 0);
+      if (c.asleep && quiet > 15000 && document.visibilityState === 'visible') this.wakeCat();
+      this.schedulePeek();
+    }, 4000 + Math.random() * 3000));
+  }
+
+  actFrame(now) {
+    const c = this._cat;
+    const dt = Math.min(50, now - (c.lastNow || now));
+    c.lastNow = now;
+    let st = c.st;
+    if (!st) {
+      if (!c.q || !c.q.length) { c.q = null; return; }
+      const next = c.q.shift();
+      st = c.st = Object.assign({ t0: now, sx: c.x, sy: c.y, sface: c.face }, next);
+      if (st.k === 'do') { c.st = null; st.fn(); return this.actFrame(now); }
+      if (typeof st.x === 'function') { if (st.k === 'run') st.xf = st.x; st.x = st.x(); }
+      if (st.k === 'arc') {
+        st.from = c.where;
+        st.x = Math.max(4, Math.min(c.W - 154, st.x));
+        st.y1 = st.to === 'floor' ? c.floorY : c.rimY - 44;
+        if (st.h == null) st.h = st.from === 'box' ? Math.max(60, (c.floorY - st.sy) / 4 + 70) : st.to === 'box' ? Math.max(60, (st.sy - st.y1) / 2 + 70) : 30;
+        if (Math.abs(st.x - st.sx) > 2) st.face = st.x > st.sx ? 'right' : 'left';
+      }
+    }
+    const t = now - st.t0;
+    const u = st.dur ? Math.max(0, Math.min(1, t / st.dur)) : 0;
+    const easeOut = (v) => 1 - Math.pow(1 - v, 3);
+    const easeInOut = (v) => (v < 0.5 ? 2 * v * v : 1 - Math.pow(-2 * v + 2, 2) / 2);
+    let x = c.x, y = c.y, tilt = 0, mode = c.mode, face = c.face, done = false;
+    let inBox = c.where === 'box';
+    const boxY = (to) => st.sy + (to - st.sy) * easeOut(Math.min(1, t / 250));
+    c.calm = false;
+    switch (st.k) {
+      case 'pose':
+        mode = st.mode;
+        if (st.y != null) y = boxY(st.y);
+        else if (st.dy) y = st.sy + st.dy;
+        done = t >= st.dur;
+        break;
+      case 'arc': {
+        const dur = st.dur;
+        const v = Math.min(1, t / dur);
+        const apex = Math.max(0, Math.min(1, (4 * st.h - (st.y1 - st.sy)) / (8 * st.h)));
+        x = st.sx + (st.x - st.sx) * v;
+        y = st.sy + (st.y1 - st.sy) * v - 4 * st.h * v * (1 - v);
+        tilt = Math.max(-38, Math.min(38, ((st.y1 - st.sy) - 4 * st.h * (1 - 2 * v)) * 0.05));
+        mode = 'leap';
+        face = st.face || face;
+        inBox = st.from === 'box' && st.to === 'floor' ? v < apex : st.to === 'box' ? v > apex : false;
+        if (v >= 1) { done = true; c.where = st.to; }
+        break;
+      }
+      case 'run': {
+        const target = Math.max(4, Math.min(c.W - 154, st.xf ? st.xf() : st.x));
+        const d = target - c.x;
+        mode = 'run';
+        y = c.floorY;
+        if (Math.abs(d) <= Math.max(3, st.speed * dt) || t > 7000) {
+          x = target;
+          done = true;
+          if (st.faceBall) { const b = this.ballPiece(); if (b) face = b.x + b.w / 2 > x + 75 ? 'right' : 'left'; }
+        } else {
+          x = c.x + Math.sign(d) * st.speed * dt;
+          face = d > 0 ? 'right' : 'left';
+        }
+        break;
+      }
+      case 'swat':
+        mode = 'swat';
+        if (t > 130 && !st.hit) {
+          st.hit = true;
+          if (st.target === 'ball') this.batBall(c, face);
+          else this.batNearest(c, x, face);
+        }
+        done = t >= 450;
+        break;
+      case 'sit':
+        mode = 'sit';
+        y = c.floorY;
+        c.calm = true;
+        done = t >= st.dur;
+        break;
+      case 'purr':
+        mode = 'purr';
+        c.calm = true;
+        if (t - (st.fxAt || 0) > 520) { st.fxAt = t; const h = this.headPos(); this.fx('heart', h.x, h.y); }
+        done = t >= st.dur;
+        break;
+      case 'sneeze':
+        mode = 'sneeze';
+        if (t > 380 && !st.puff) { st.puff = true; const h = this.headPos(); this.fx('achoo', h.x + (face === 'right' ? 18 : -18), h.y); }
+        done = t >= st.dur;
+        break;
+      case 'belly': {
+        mode = 'belly';
+        const up = inBox ? c.rimY - 140 : c.floorY - 54;
+        const base = st.sy;
+        const lift = t < 350 ? easeInOut(t / 350) : t > st.dur - 350 ? 1 - easeInOut((t - st.dur + 350) / 350) : 1;
+        y = base + (up - base) * lift;
+        if (t > 350 && t - (st.fxAt || 0) > 450) { st.fxAt = t; this.fx('heart', c.x + 75, up + 90); }
+        done = t >= st.dur;
+        break;
+      }
+      case 'stretch': {
+        mode = 'stretch';
+        const lift = t < 400 ? easeInOut(t / 400) : t > 1300 ? 1 - easeInOut((t - 1300) / 400) : 1;
+        y = c.rimY - 44 - 30 * lift;
+        done = t >= 1700;
+        break;
+      }
+      case 'settle':
+        mode = 'sleep';
+        y = st.sy + (c.rimY - 50 - st.sy) * easeInOut(Math.min(1, t / 700));
+        if (t >= 700) {
+          done = true;
+          c.asleep = true;
+          c.calm = true;
+          c.idle = true;
+          c.sleptAt = now;
+        }
+        break;
+    }
+    let clip = 'none';
+    if (inBox && x + 75 > c.boxLeft - 6 && x + 75 < c.boxRight + 6) {
+      clip = 'inset(-300px -300px ' + (y + 100 - c.rimY).toFixed(1) + 'px -300px)';   // cut at the rim, even above or below his own box
+    }
+    Object.assign(c, { x, y, tilt, mode, clip, face });
+    if (done) {
+      c.st = null;
+      if (!c.q || !c.q.length) c.q = null;
+    }
+  }
+
+  batBall(c, face) {
+    const b = this.ballPiece();
+    if (!b) return;
+    b.vx = (face === 'right' ? 1 : -1) * (300 + Math.random() * 220);
+    b.vy = -(520 + Math.random() * 240);
+    b.vr = (face === 'right' ? 1 : -1) * (500 + Math.random() * 300);
+    b.grounded = false;
+    b.settled = false;
   }
 
   batNearest(c, x, face) {
@@ -333,119 +671,70 @@ class Gift extends Component {
     best.settled = false;
   }
 
-  playFrame(now) {
-    const c = this._cat;
-    const p = now - c.playAt;
-    const seg = (a, b) => Math.max(0, Math.min(1, (p - a) / (b - a)));
-    const easeOut = (u) => 1 - Math.pow(1 - u, 3);
-    const easeInOut = (u) => (u < 0.5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2);
-    const arc = (u, x0, y0, x1, y1, h) => {
-      const apex = Math.max(0, Math.min(1, (4 * h - (y1 - y0)) / (8 * h)));
-      return {
-        x: x0 + (x1 - x0) * u,
-        y: y0 + (y1 - y0) * u - 4 * h * u * (1 - u),
-        tilt: Math.max(-38, Math.min(38, ((y1 - y0) - 4 * h * (1 - 2 * u)) * 0.05)),
-        apex
-      };
-    };
-    const backFace = c.pLand < c.inX ? 'right' : 'left';
-    const backX = backFace === 'right' ? Math.max(4, c.boxLeft - 150 + 6) : Math.min(c.W - 154, c.boxRight + 6);
-    const R1 = 2800 + Math.max(300, Math.abs(backX - c.pLand) / 0.4);
-    const H0 = R1 + 250, H1 = H0 + 650;
-    let x = c.inX, y = c.rimY - 50, tilt = 0, mode = 'peek', face = c.pFace, inBox = true;
-    if (p < 350) {
-      y = c.rimY - 50 - 14 * easeOut(seg(0, 350));
-    } else if (p < 550) {
-      mode = 'prep';
-      y = c.rimY - 62;
-    } else if (p < 1200) {
-      const u = seg(550, 1200);
-      const a = arc(u, c.inX, c.rimY - 62, c.pLand, c.floorY, Math.max(60, (c.floorY - c.rimY + 62) / 4 + 70));
-      x = a.x; y = a.y; tilt = a.tilt; mode = 'leap'; inBox = u < a.apex;
-    } else if (p < H0) {
-      inBox = false;
-      x = c.pLand;
-      y = c.floorY;
-      if (p < 1450) mode = 'land';
-      else if (p < 2000) mode = 'wiggle';
-      else if (p < 2450) {
-        mode = 'swat';
-        if (p > 2130 && !c.pKicked) { c.pKicked = true; this.batNearest(c, x, face); }
-      } else if (p < 2800) mode = 'stand';
-      else if (p < R1) { mode = 'run'; face = backFace; x = c.pLand + (backX - c.pLand) * easeInOut(seg(2800, R1)); }
-      else { mode = 'prep'; face = backFace; x = backX; y = c.floorY + 4; }
-    } else if (p < H1) {
-      const u = seg(H0, H1);
-      const a = arc(u, backX, c.floorY, c.inX, c.rimY - 44, Math.max(60, (c.floorY - c.rimY + 44) / 2 + 70));
-      x = a.x; y = a.y; tilt = a.tilt; mode = 'leap'; face = backFace; inBox = u > a.apex;
-    } else {
-      face = backFace;
-      const T0 = H1 + 300, T1 = T0 + 1700;         // stretch again before bed
-      if (p < T0) { mode = 'land'; y = c.rimY - 44; }
-      else if (p < T1) {
-        mode = 'stretch';
-        const w = p - T0;
-        const lift = w < 400 ? easeInOut(w / 400) : w > 1300 ? 1 - easeInOut((w - 1300) / 400) : 1;
-        y = c.rimY - 44 - 30 * lift;
-      }
-      else if (p < T1 + 1000) { mode = 'sleep'; y = c.rimY - 44 - 6 * easeInOut(seg(T1, T1 + 1000)); }
-      else { mode = 'sleep'; y = c.rimY - 50; c.playAt = null; c.asleep = true; c.idle = true; }
-    }
-    let clip = 'none';
-    if (inBox && x + 75 > c.boxLeft - 6 && x + 75 < c.boxRight + 6) {
-      clip = 'inset(-300px -300px ' + Math.max(0, y + 100 - c.rimY).toFixed(1) + 'px -300px)';
-    }
-    Object.assign(c, { x, y, tilt, mode, clip, face });
-  }
-
   wakeCat() {
     const c = this._cat;
-    if (!c || !c.asleep || c.wakeAt) return;
-    c.wakeAt = performance.now();
-    c.idle = false;
-    if (!this._raf) {
-      this._last = null;
-      this._raf = requestAnimationFrame((t) => this.tick(t));
-    }
+    if (!c || !c.asleep) return;
+    c.lastTouch = performance.now();
+    this.act([{ k: 'pose', mode: 'peek', dur: 1500, y: c.rimY - 66 }, { k: 'settle' }]);
   }
 
   // swipe or tap through the pile to send scraps flying
   poke(e) {
     const sc = this._sceneEl;
-    if (!sc || !this._pieces || !this._pieces.length) return;
+    if (!sc) return;
     const r = sc.getBoundingClientRect();
     const px = e.clientX - r.left, py = e.clientY - r.top;
     const now = performance.now();
+    const down = e.type === 'pointerdown';
+    const c = this._cat;
+    if (down && c && c.calm) {
+      const part = this.catHit(px, py);
+      if (part) { this._catTapAt = now; this.touchCat(part); return; }
+    }
+    if (!this._pieces || !this._pieces.length) return;
     const lp = this._lastPoke;
     const pvx = lp && now - lp.t < 90 ? ((px - lp.x) / Math.max(8, now - lp.t)) * 1000 : 0;
     this._lastPoke = { x: px, y: py, t: now };
-    const down = e.type === 'pointerdown';
     if (!down && Math.abs(pvx) < 150) return;
     const reach = down ? 70 : 40;
-    let kicked = false, firstKick = null;
+    let kicked = false, firstKick = null, ballKicked = false;
     for (const p of this._pieces) {
-      if (p.kind === 'ball' || !(p.settled || p.grounded)) continue;
+      if (!(p.settled || p.grounded)) continue;
       const cx = p.x + p.w / 2, cy = p.y + p.h / 2;
       if (Math.hypot(cx - px, cy - py) > reach + p.w / 2) continue;
       const dir = Math.sign(cx - px) || (Math.random() < 0.5 ? -1 : 1);
-      p.vx = dir * (160 + Math.random() * 260) + pvx * 0.35;
-      p.vy = -(380 + Math.random() * 420) * (down ? 1 : 0.8);
+      if (p.kind === 'ball') {
+        p.vx = dir * (300 + Math.random() * 250) + pvx * 0.5;
+        p.vy = -(520 + Math.random() * 300);
+        ballKicked = true;
+      } else {
+        p.vx = dir * (160 + Math.random() * 260) + pvx * 0.35;
+        p.vy = -(380 + Math.random() * 420) * (down ? 1 : 0.8);
+      }
       p.vr = (Math.random() < 0.5 ? -1 : 1) * (300 + Math.random() * 500);
       p.grounded = false;
       p.settled = false;
       kicked = true;
-      if (!firstKick) firstKick = p;
+      if (!firstKick && p.kind !== 'ball') firstKick = p;
     }
-    if (kicked && !this._raf) {
-      this._last = null;
-      this._raf = requestAnimationFrame((t) => this.tick(t));
+    if (kicked) this.kickLoop();
+    if (!c || !c.calm) return;
+    if (ballKicked) { this._catTapAt = now; this.chase(); return; }
+    if (firstKick) { this._catTapAt = now; this.play(firstKick.x + firstKick.w / 2 + firstKick.vx * 0.8); return; }
+    // an open spot beside the box: call him over to the floor below it
+    const ground = c.floorY + 92;
+    const onBox = px > c.boxLeft - 4 && px < c.boxRight + 4 && py > c.rimY - 70;
+    if (down && !kicked && !onBox && py > c.rimY - 60 && py < ground + 50) {
+      this._catTapAt = now;
+      this.fx('ping', px, ground - 4);
+      this.callTo(px);
     }
-    if (kicked && firstKick) this.play(firstKick.x + firstKick.w / 2 + firstKick.vx * 0.8);
   }
 
   tick(now) {
     const dt = Math.min(0.033, this._last == null ? 0.016 : (now - this._last) / 1000);
     this._last = now;
+    this.syncGeo();
     let busy = false;
     if (this._cat && this._cat.on && !this._cat.idle) {
       this.catFrame(now);
@@ -479,6 +768,9 @@ class Gift extends Component {
       } else {
         p.vx *= Math.pow(0.02, dt);
         p.x += p.vx * dt;
+        const wallG = this._sceneEl ? this._sceneEl.clientWidth : 1e9;
+        if (p.x < 0) { p.x = 0; p.vx = Math.abs(p.vx) * 0.4; }
+        if (p.x > wallG - p.w) { p.x = wallG - p.w; p.vx = -Math.abs(p.vx) * 0.4; }
         const turn = p.kind === 'rib' ? 360 : 180;   // the ribbon lands bow side up
         const rest = Math.round((p.rot - p.r) / turn) * turn + p.r;
         p.rot += (rest - p.rot) * Math.min(1, 9 * dt);
@@ -523,7 +815,7 @@ class Gift extends Component {
     };
     const tug = () => {
       const cur = (this.state && this.state.step) || 0;
-      if (cur >= 4) { this.wakeCat(); return; }
+      if (cur >= 4) { if (performance.now() - (this._catTapAt || 0) > 600) this.wakeCat(); return; }
       const next = cur + 1;
       this.setState({ step: next });
       later(140, () => this.launch(next));
@@ -543,6 +835,9 @@ class Gift extends Component {
       this._raf = null;
       this._pieces = [];
       this._cat = null;
+      this._fx = [];
+      this._peeking = false;
+      this._geoRef = null;
       this.setState({ step: 0, opened: false, burst: false });
     };
     const hints = ['Tap the gift to untie the ribbon', 'Now tear off the paper', 'Keep going, two more', 'One more', ''];
@@ -570,9 +865,22 @@ class Gift extends Component {
       t: 'translate(' + p.x.toFixed(1) + 'px, ' + p.y.toFixed(1) + 'px)',
       rot: p.rot.toFixed(1)
     }));
+    let eyeT = 'translate(0 0)';
+    if (c && this._ptr && this._sceneEl) {
+      const sr = this._sceneEl.getBoundingClientRect();
+      const ex = sr.left + c.x + (c.face === 'right' ? 119 : 31), ey = sr.top + c.y + 37;
+      const dx = this._ptr.x - ex, dy = this._ptr.y - ey, d = Math.hypot(dx, dy) || 1;
+      const m = Math.min(1, d / 120);
+      const ux = (dx / d) * m * 2.2 * (c.face === 'right' ? 1 : -1), uy = (dy / d) * m * 1.8;
+      eyeT = 'translate(' + ux.toFixed(2) + ' ' + uy.toFixed(2) + ')';
+    }
+    const nowFx = performance.now();
+    const fx = (this._fx || []).filter((f) => nowFx - f.t0 < 2200);
     return {
       tug,
       reset,
+      eyeT,
+      fx,
       opened,
       confetti,
       pieces,
@@ -719,10 +1027,10 @@ Gift.prototype.render = function () {
               <path d="M174 104 C 164 122, 150 144, 136 166 L 149 161 L 153 176 C 164 152, 176 128, 186 108 Z" fill="url(#tail)"></path>
               <path d="M184 106 C 196 126, 208 150, 220 174 L 225 159 L 238 163 C 224 140, 208 120, 194 103 Z" fill="url(#tail)"></path>
               <path d="M150 140 C 158 128, 166 116, 175 106" fill="none" stroke="#c3cad2" stroke-width="1.2" stroke-linecap="round" opacity="0.8"></path>
-              <path d="M172 98 C 156 76, 128 54, 110 60 C 96 65, 98 84, 112 94 C 128 105, 152 106, 172 106 Z" fill="url(#loopL)"></path>
-              <path d="M166 98 C 150 84, 130 72, 120 74 C 113 76, 114 84, 122 90 C 134 98, 152 100, 166 101 Z" fill="url(#loopIn)"></path>
-              <path d="M188 98 C 204 76, 232 54, 250 60 C 264 65, 262 84, 248 94 C 232 105, 208 106, 188 106 Z" fill="url(#loopR)"></path>
-              <path d="M194 98 C 210 84, 230 72, 240 74 C 247 76, 246 84, 238 90 C 226 98, 208 100, 194 101 Z" fill="url(#loopIn)"></path>
+              <path d="M172 98 C 156 76, 128 54, 110 60 C 96 65, 98 84, 112 94 C 128 105, 152 106, 172 106 Z M166 98 C 150 84, 130 72, 120 74 C 113 76, 114 84, 122 90 C 134 98, 152 100, 166 101 Z" fill="url(#loopL)" fill-rule="evenodd"></path>
+              <path d="M166 98 C 150 84, 130 72, 120 74 C 113 76, 114 84, 122 90 C 134 98, 152 100, 166 101 Z" fill="none" stroke="#b3bcc7" stroke-width="1.6"></path>
+              <path d="M188 98 C 204 76, 232 54, 250 60 C 264 65, 262 84, 248 94 C 232 105, 208 106, 188 106 Z M194 98 C 210 84, 230 72, 240 74 C 247 76, 246 84, 238 90 C 226 98, 208 100, 194 101 Z" fill="url(#loopR)" fill-rule="evenodd"></path>
+              <path d="M194 98 C 210 84, 230 72, 240 74 C 247 76, 246 84, 238 90 C 226 98, 208 100, 194 101 Z" fill="none" stroke="#b3bcc7" stroke-width="1.6"></path>
               <path d="M170 103 C 150 102, 128 98, 112 90" fill="none" stroke="#c7ced6" stroke-width="1.2" stroke-linecap="round"></path>
               <path d="M190 103 C 210 102, 232 98, 248 90" fill="none" stroke="#c7ced6" stroke-width="1.2" stroke-linecap="round"></path>
               <path d="M168 88 C 175 84, 185 84, 192 88 C 196 95, 196 104, 192 110 C 185 114, 175 114, 168 110 C 164 103, 164 95, 168 88 Z" fill="url(#knot)"></path>
@@ -747,6 +1055,7 @@ Gift.prototype.render = function () {
                   <g class="lg lb" style="transform-origin: 40px 62px"><ellipse cx="40" cy="59" rx="9" ry="8.5" fill="#d1903b"></ellipse><line x1="40" y1="62" x2="36" y2="77" stroke="#d1903b" stroke-width="10" stroke-linecap="round"></line><g class="kn" style="transform-origin: 36px 77px"><line x1="36" y1="77" x2="40" y2="89" stroke="#d1903b" stroke-width="9" stroke-linecap="round"></line><ellipse cx="42.5" cy="90.2" rx="6" ry="4.3" fill="#d1903b"></ellipse></g></g>
                   <g class="lg lf" style="transform-origin: 92px 62px"><ellipse cx="92" cy="59" rx="6.5" ry="7.5" fill="#d1903b"></ellipse><line x1="92" y1="62" x2="94" y2="77" stroke="#d1903b" stroke-width="9.5" stroke-linecap="round"></line><g class="kn" style="transform-origin: 94px 77px"><line x1="94" y1="77" x2="92" y2="89" stroke="#d1903b" stroke-width="8.5" stroke-linecap="round"></line><ellipse cx="94.5" cy="90.2" rx="6" ry="4.3" fill="#d1903b"></ellipse></g></g>
                   <path d="M28 55 C 26 44, 37 38, 51 38 C 64 38, 79 41, 93 39.5 C 105 38.5, 113 46, 111 56 C 109 65, 101 69.5, 91 69.5 L 46 69.5 C 35 69.5, 29.5 64, 28 55 Z" fill="#edad4a"></path>
+                  <ellipse cx="72" cy="70" rx="26" ry="5.5" fill="#f6d39a" opacity="0.85" clip-path="url(#catBodyClip)"></ellipse>
                   <g clip-path="url(#catBodyClip)" fill="none" stroke="#b27702" stroke-width="4.5" stroke-linecap="round">
                     <path d="M49 30 q 4 9 1 20"></path><path d="M61 30 q 4 10 1 22"></path><path d="M73 31 q 4 9 1 20"></path><path d="M30 46 q 6 1 9 6"></path>
                   </g>
@@ -760,7 +1069,7 @@ Gift.prototype.render = function () {
                     <g clip-path="url(#catHeadClip)" fill="none" stroke="#b27702" stroke-width="3" stroke-linecap="round">
                       <path d="M112 20 q 2 4 1 8"></path><path d="M118 19.5 q 1.5 4 0.5 7"></path><path d="M96 33 q 5 1 8 5"></path><path d="M96 41 q 5 0 8 3"></path>
                     </g>
-                    <g class="eyes" style="transform-origin: 119px 37px"><ellipse cx="113" cy="37" rx="2.5" ry="3.8" fill="#262626"></ellipse><ellipse cx="125" cy="37" rx="2.5" ry="3.8" fill="#262626"></ellipse></g>
+                    <g class="eyes" style="transform-origin: 119px 37px"><g transform=${v.eyeT}><ellipse cx="113" cy="37" rx="2.5" ry="3.8" fill="#262626"></ellipse><ellipse cx="125" cy="37" rx="2.5" ry="3.8" fill="#262626"></ellipse><circle cx="113.9" cy="35.6" r="0.85" fill="#ffffff"></circle><circle cx="125.9" cy="35.6" r="0.85" fill="#ffffff"></circle></g></g>
                     <polygon points="128,44 134,44 131,47.5" fill="#e58888"></polygon>
                     <path class="mouth" d="M131 48 q -2 3 -5 2 M 131 48 q 2 3 5 2" fill="none" stroke="#262626" stroke-width="1.4" stroke-linecap="round"></path>
                     <ellipse class="yawn" cx="128.5" cy="49" rx="2.4" ry="3" fill="#7a2e2e"></ellipse>
@@ -778,6 +1087,7 @@ Gift.prototype.render = function () {
           <span style="position: absolute; left: 23px; top: 0; width: 19px; height: 13px; border-radius: 9px 9px 7px 7px; background: #edad4a; box-shadow: inset 0 -3px 0 #d1903b"></span>
         </div>
       ` : null}
+      ${v.fx.map((f) => html`<span key=${f.id} class=${'fx fx-' + f.kind} style="left: ${f.x}px; top: ${f.y}px; --dx: ${f.dx}px">${f.kind === 'heart' ? '\u2665' : f.kind === 'achoo' ? 'achoo!' : ''}</span>`)}
       ${v.zzOn ? html`
         <div style="position: absolute; left: 0; top: 0; width: 1px; height: 1px; transform: ${v.zzT}">
           <span class="zz" style="left: 0; top: 0; font-size: 17px; animation-delay: 0s">z</span>
@@ -789,16 +1099,27 @@ Gift.prototype.render = function () {
         <div style="position: absolute; left: 0; top: 0; width: ${p.w}px; height: ${p.h}px; transform: ${p.t}; filter: drop-shadow(0 3px 3px rgba(0, 12, 20, 0.45)); will-change: transform">
           <div class=${p.hit} style="width: 100%; height: 100%">
             ${p.kind === 'rib' ? html`
-              <svg viewBox="0 0 104 54" width="100%" height="100%" style="display: block; overflow: visible; transform: rotate(${p.rot}deg)">
-                <g fill="none" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M4 46 C 12 30, 26 50, 36 38 C 44 28, 40 18, 30 22 C 22 26, 30 40, 44 40 C 60 40, 66 30, 74 34 C 84 38, 78 50, 90 46 C 96 44, 99 38, 100 33" stroke="#c4ccd5" stroke-width="8.5"></path>
-                  <path d="M4 46 C 12 30, 26 50, 36 38 C 44 28, 40 18, 30 22 C 22 26, 30 40, 44 40 C 60 40, 66 30, 74 34 C 84 38, 78 50, 90 46 C 96 44, 99 38, 100 33" stroke="#fbfcfd" stroke-width="5.5"></path>
-                  <path d="M52 30 C 44 16, 30 8, 26 15 C 23 21, 36 28, 52 30 Z M 54 30 C 62 14, 78 8, 81 16 C 83 22, 70 29, 54 30 Z" fill="#f6f8fa" stroke="#c4ccd5" stroke-width="1.6"></path>
-                  <path d="M50 28 C 42 20, 34 16, 31 18 M 56 28 C 64 20, 72 16, 76 18" stroke="#b9c2cc" stroke-width="1.4"></path>
-                  <path d="M52 30 C 50 38, 46 44, 42 50 M 54 30 C 58 38, 62 43, 68 48" stroke="#c4ccd5" stroke-width="6"></path>
-                  <path d="M52 30 C 50 38, 46 44, 42 50 M 54 30 C 58 38, 62 43, 68 48" stroke="#fbfcfd" stroke-width="3.5"></path>
+              <svg viewBox="90 48 180 86" width="100%" height="100%" style="display: block; overflow: visible; transform: rotate(${p.rot}deg)">
+                <defs>
+                  <linearGradient id="pLoopL" x1="1" y1="0.6" x2="0" y2="0.3"><stop offset="0" stop-color="#e4e8ec"></stop><stop offset="0.35" stop-color="#ffffff"></stop><stop offset="0.8" stop-color="#f3f5f7"></stop><stop offset="1" stop-color="#d9dee4"></stop></linearGradient>
+                  <linearGradient id="pLoopR" x1="0" y1="0.6" x2="1" y2="0.3"><stop offset="0" stop-color="#e4e8ec"></stop><stop offset="0.35" stop-color="#ffffff"></stop><stop offset="0.8" stop-color="#f3f5f7"></stop><stop offset="1" stop-color="#d9dee4"></stop></linearGradient>
+                  <linearGradient id="pLoopIn" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a9b3be"></stop><stop offset="1" stop-color="#d7dce2"></stop></linearGradient>
+                  <linearGradient id="pTail" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#dde2e7"></stop><stop offset="0.45" stop-color="#ffffff"></stop><stop offset="1" stop-color="#c9d0d8"></stop></linearGradient>
+                  <radialGradient id="pKnot" cx="0.42" cy="0.35" r="0.75"><stop offset="0" stop-color="#ffffff"></stop><stop offset="0.6" stop-color="#eef1f4"></stop><stop offset="1" stop-color="#bfc7d0"></stop></radialGradient>
+                </defs>
+                <g fill="none" stroke-linecap="round">
+                  <path d="M94 124 C 110 108, 128 130, 150 116 C 166 106, 172 112, 180 112 C 196 112, 208 128, 228 120 C 246 113, 254 126, 268 116" stroke="#c4ccd5" stroke-width="10"></path>
+                  <path d="M94 124 C 110 108, 128 130, 150 116 C 166 106, 172 112, 180 112 C 196 112, 208 128, 228 120 C 246 113, 254 126, 268 116" stroke="#fbfcfd" stroke-width="7"></path>
                 </g>
-                <ellipse cx="53" cy="30" rx="5.5" ry="5" fill="#eef1f4" stroke="#bcc5cf" stroke-width="1.3"></ellipse>
+                <path d="M174 104 C 168 112, 160 122, 152 130 L 162 128 L 165 136 C 172 124, 180 114, 186 108 Z" fill="url(#pTail)"></path>
+                <path d="M184 106 C 190 114, 198 124, 206 132 L 209 122 L 218 124 C 210 116, 200 108, 194 103 Z" fill="url(#pTail)"></path>
+                <path d="M172 98 C 156 76, 128 54, 110 60 C 96 65, 98 84, 112 94 C 128 105, 152 106, 172 106 Z M166 98 C 150 84, 130 72, 120 74 C 113 76, 114 84, 122 90 C 134 98, 152 100, 166 101 Z" fill="url(#pLoopL)" fill-rule="evenodd"></path>
+                <path d="M166 98 C 150 84, 130 72, 120 74 C 113 76, 114 84, 122 90 C 134 98, 152 100, 166 101 Z" fill="none" stroke="#b3bcc7" stroke-width="1.6"></path>
+                <path d="M188 98 C 204 76, 232 54, 250 60 C 264 65, 262 84, 248 94 C 232 105, 208 106, 188 106 Z M194 98 C 210 84, 230 72, 240 74 C 247 76, 246 84, 238 90 C 226 98, 208 100, 194 101 Z" fill="url(#pLoopR)" fill-rule="evenodd"></path>
+                <path d="M194 98 C 210 84, 230 72, 240 74 C 247 76, 246 84, 238 90 C 226 98, 208 100, 194 101 Z" fill="none" stroke="#b3bcc7" stroke-width="1.6"></path>
+                <path d="M170 103 C 150 102, 128 98, 112 90 M 190 103 C 210 102, 232 98, 248 90" fill="none" stroke="#c7ced6" stroke-width="1.2" stroke-linecap="round"></path>
+                <path d="M168 88 C 175 84, 185 84, 192 88 C 196 95, 196 104, 192 110 C 185 114, 175 114, 168 110 C 164 103, 164 95, 168 88 Z" fill="url(#pKnot)"></path>
+                <path d="M172 90 C 170 97, 170 104, 172 109 M 188 90 C 190 97, 190 104, 188 109" fill="none" stroke="#b7c0ca" stroke-width="1.3" stroke-linecap="round" opacity="0.9"></path>
               </svg>
             ` : html`<div class=${p.kind} style="width: 100%; height: 100%; clip-path: ${p.clip}; transform: rotate(${p.rot}deg)"></div>`}
           </div>
