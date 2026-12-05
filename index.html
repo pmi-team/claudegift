@@ -46,8 +46,10 @@ a{color:#ffffff}a:hover{color:#afd7e8}
 @keyframes zz{0%{opacity:0;transform:translate(0,0) scale(.6)}20%{opacity:.9}100%{opacity:0;transform:translate(20px,-24px) scale(1.15)}}.zz{position:absolute;font-weight:800;color:#ffffff;text-shadow:0 2px 6px rgba(0,12,20,.5);animation:zz 2.4s ease-out infinite}
 .badge{animation:badge 950ms cubic-bezier(.2,1.5,.4,1) 600ms both}@keyframes badge{0%{opacity:0;transform:translateY(160px) scale(.2) rotate(-40deg)}50%{opacity:1}100%{opacity:1;transform:none}}
 .cat.purr .eyes{animation:none;transform:scaleY(.12)}.cat.purr .cbody{animation:purr .08s linear infinite alternate}@keyframes purr{to{transform:translateX(.7px)}}.cat.purr .head{transform:rotate(9deg) translateY(3px)}.cat.sit .cbody{transform:translateY(14px)}.cat.sit .lf{transform:rotate(-78deg)}.cat.sit .lf .kn{transform:rotate(10deg)}.cat.sit .lb{transform:rotate(78deg)}.cat.sit .lb .kn{transform:rotate(-70deg)}.cat.sit .head{animation:tilt 1.5s ease-in-out infinite alternate}.cat.sneeze .head{animation:sneeze .95s ease-in-out both}@keyframes sneeze{0%{transform:none}30%{transform:translate(-3px,-3px) rotate(-14deg)}42%{transform:translate(4px,3px) rotate(12deg)}62%{transform:translate(1px,1px) rotate(3deg)}100%{transform:none}}.cat.sneeze .eyes{animation:none;transform:scaleY(.15)}.cat.belly .cbody{transform:rotate(180deg)}.cat.belly .lg{animation:paddle .42s ease-in-out infinite alternate}.cat.belly .near{animation-delay:-.21s}@keyframes paddle{from{transform:rotate(-24deg)}to{transform:rotate(20deg)}}.cat.belly .kn{transform:rotate(-30deg)}.cat.belly .eyes{animation:none;transform:scaleY(.12)}.cat.belly .cbody,.cat.sit .cbody,.cat.sit .lg,.cat.sit .kn{transition-duration:.4s}
+.cat.press .cbody{transform:translateY(7px) scale(1.05,.88)}.cat.press .lf.near{transform:rotate(-24deg)}.cat.press .lf{transform:rotate(-14deg)}.cat.press .lb{transform:rotate(16deg)}.cat.press .kn{transform:rotate(-18deg)}.cat.press .head{transform:rotate(16deg) translate(-1px,5px)}.cat.press .cbody,.cat.press .lg,.cat.press .head{transition-duration:.12s}
+.cat.lift .cbody{transform:translateY(5px) scale(1.03,.92)}.cat.lift .lf.near{transform:rotate(-34deg)}.cat.lift .lf.near .kn{transform:rotate(-62deg)}.cat.lift .lb{transform:rotate(12deg)}.cat.lift .head{animation:none;transform:rotate(24deg) translate(-3px,6px)}.cat.lift .lg,.cat.lift .kn,.cat.lift .head{transition-duration:.5s}
 .cat .scr{display:none}.cat.scratch .scr{display:inline}.cat.scratch .lb.near{opacity:0}.cat.scratch .cbody{transform:translateY(14px)}.cat.scratch .lf{transform:rotate(-78deg)}.cat.scratch .lf .kn{transform:rotate(10deg)}.cat.scratch .lb{transform:rotate(78deg)}.cat.scratch .lb .kn{transform:rotate(-70deg)}.cat.scratch .head{animation:scrh .22s ease-in-out infinite alternate}@keyframes scrh{from{transform:rotate(-13deg) translate(-2px,3px)}to{transform:rotate(-9deg) translate(-2px,2px)}}.cat.scratch .eyes{animation:none;transform:scaleY(.25)}.cat.scratch .shin{animation:scr .11s linear infinite alternate}@keyframes scr{from{transform:rotate(-7deg)}to{transform:rotate(8deg)}}.cat.scratch .earR{animation:none}
-.fx{position:absolute;pointer-events:none;transform:translate(-50%,-50%);font-family:Manrope,system-ui,sans-serif;font-weight:800;white-space:nowrap;line-height:1}.fx-heart{color:#e58888;font-size:20px;animation:fxh 1.4s ease-out forwards}@keyframes fxh{0%{opacity:0;transform:translate(-50%,-50%) scale(.4)}15%{opacity:1;transform:translate(-50%,-70%) scale(1)}100%{opacity:0;transform:translate(calc(-50% + var(--dx)),calc(-50% - 64px)) scale(1.1)}}.fx-achoo{color:#ffffff;font-size:14px;animation:fxa 1.1s ease-out forwards}@keyframes fxa{0%{opacity:0;transform:translate(-50%,-50%) scale(.5)}20%{opacity:1;transform:translate(-50%,-80%) scale(1.1)}100%{opacity:0;transform:translate(-50%,-180%) scale(1)}}.fx-name{background:#ffffff;color:#003d5c;font-size:15px;padding:7px 12px;border-radius:9999px;box-shadow:0 6px 16px rgba(0,12,20,.35);animation:fxn 4s ease-out forwards}@keyframes fxn{0%{opacity:0;transform:translate(-50%,-30%) scale(.7)}10%{opacity:1;transform:translate(-50%,-50%) scale(1)}85%{opacity:1;transform:translate(-50%,-60%)}100%{opacity:0;transform:translate(-50%,-75%)}}.fx-ping{width:34px;height:12px;border:2px solid rgba(255,255,255,.75);border-radius:50%;animation:fxp .7s ease-out forwards}@keyframes fxp{from{opacity:1;transform:translate(-50%,-50%) scale(.3)}to{opacity:0;transform:translate(-50%,-50%) scale(1.6)}}
+.fx{position:absolute;pointer-events:none;transform:translate(-50%,-50%);font-family:Manrope,system-ui,sans-serif;font-weight:800;white-space:nowrap;line-height:1}.fx-heart{color:#e58888;font-size:20px;animation:fxh 1.4s ease-out forwards}@keyframes fxh{0%{opacity:0;transform:translate(-50%,-50%) scale(.4)}15%{opacity:1;transform:translate(-50%,-70%) scale(1)}100%{opacity:0;transform:translate(calc(-50% + var(--dx)),calc(-50% - 64px)) scale(1.1)}}.fx-achoo{color:#ffffff;font-size:14px;animation:fxa 1.1s ease-out forwards}@keyframes fxa{0%{opacity:0;transform:translate(-50%,-50%) scale(.5)}20%{opacity:1;transform:translate(-50%,-80%) scale(1.1)}100%{opacity:0;transform:translate(-50%,-180%) scale(1)}}.fx-name{background:#ffffff;color:#003d5c;font-size:15px;padding:7px 12px;border-radius:9999px;box-shadow:0 6px 16px rgba(0,12,20,.35);animation:fxn 4s ease-out forwards}@keyframes fxn{0%{opacity:0;transform:translate(-50%,-30%) scale(.7)}10%{opacity:1;transform:translate(-50%,-50%) scale(1)}85%{opacity:1;transform:translate(-50%,-60%)}100%{opacity:0;transform:translate(-50%,-75%)}}.fx-huh{color:#ffffff;font-size:26px;text-shadow:0 2px 6px rgba(0,12,20,.5);animation:fxa 1.6s ease-out forwards}.fx-ping{width:34px;height:12px;border:2px solid rgba(255,255,255,.75);border-radius:50%;animation:fxp .7s ease-out forwards}@keyframes fxp{from{opacity:1;transform:translate(-50%,-50%) scale(.3)}to{opacity:0;transform:translate(-50%,-50%) scale(1.6)}}
 .offer{position:absolute;left:0;top:0;width:48px;height:48px;margin:-24px 0 0 -24px;padding:0;border:0;background:none;cursor:pointer;pointer-events:auto;font:inherit;color:inherit}.offer .dot{left:24px;top:24px;animation:jit .18s steps(2) infinite,roam 3.2s ease-in-out infinite}@keyframes roam{0%,100%{margin-left:-5.5px}30%{margin-left:-17px}65%{margin-left:7px}}.offer.leave{opacity:0;transition:opacity .5s}.offer:focus-visible{outline:3px solid #afd7e8;border-radius:50%}.bubble{position:absolute;bottom:40px;white-space:nowrap;background:#ffffff;color:#003d5c;border-radius:12px;padding:8px 12px 7px;font-size:14px;line-height:1.2;font-weight:800;text-align:left;box-shadow:0 8px 20px rgba(0,12,20,.35);animation:bub .45s cubic-bezier(.2,1.4,.4,1) .3s both;pointer-events:none}.bubble small{display:block;margin-top:3px;font-size:11.5px;font-weight:700;color:#b80000}.bubble:after{content:"";position:absolute;bottom:-7px;left:var(--tail);margin-left:-7px;border:7px solid transparent;border-bottom:0;border-top-color:#ffffff}@keyframes bub{from{opacity:0;transform:translate(var(--bx),0) scale(.6)}to{opacity:1;transform:translate(var(--bx),0)}}
 .dot{position:absolute;width:11px;height:11px;margin:-5.5px 0 0 -5.5px;border-radius:50%;background:#ff3030;box-shadow:0 0 6px 3px rgba(255,48,48,.75),0 0 18px 8px rgba(255,48,48,.3);pointer-events:none;animation:jit .18s steps(2) infinite}@keyframes jit{50%{transform:translate(.6px,-.5px)}}
 .putaway{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:6;background:#ffffff;color:#003d5c;border:0;border-radius:9999px;padding:11px 20px;font:inherit;font-size:14px;font-weight:800;cursor:pointer;box-shadow:0 8px 20px rgba(0,12,20,.35)}
@@ -577,6 +579,7 @@ class Gift extends Component {
     const r = this._sceneEl.getBoundingClientRect();
     const lift = e.pointerType === 'touch' ? 56 : 0;
     L.x = Math.max(4 - r.left, Math.min(window.innerWidth - r.left - 4, e.clientX - r.left));
+    if (L.hidden && !L.lock && Math.hypot(e.clientX - r.left - L.hx, e.clientY - r.top - lift - L.hy) > 30) L.hidden = false;
     L.y = Math.max(4 - r.top, Math.min(window.innerHeight - r.top - 4, e.clientY - r.top - lift));
   }
 
@@ -752,7 +755,7 @@ class Gift extends Component {
           if (moved()) st.ph = 'chase';
           else if (now - st.p0 > 480) {
             const h = Math.max(22, Math.min(210, ground - L.y));
-            Object.assign(st, { ph: 'jump', p0: now, jx0: c.x, jx1: spot(), jh: h, jd: 380 + h * 1.6 });
+            Object.assign(st, { ph: 'jump', p0: now, jx0: c.x, jx1: spot(), jh: h, jd: 380 + h * 1.6, jlx: L.x, jly: L.y });
           }
         } else if (st.ph === 'jump') {
           const v = Math.min(1, (now - st.p0) / st.jd);
@@ -760,7 +763,30 @@ class Gift extends Component {
           y = c.floorY - 4 * st.jh * v * (1 - v);
           tilt = (face === 'right' ? -1 : 1) * 18 * (1 - 2 * v);
           mode = 'leap';
-          if (v >= 1) { y = c.floorY; Object.assign(st, { ph: 'pin', p0: now }); }
+          if (v >= 1) {
+            y = c.floorY;
+            const pawX = face === 'right' ? x + 104 : x + 46;
+            const still = Math.hypot(L.x - st.jlx, L.y - st.jly) < 20;
+            if (still && Math.abs(L.x - pawX) < 36 && ground - L.y < 55) {
+              // got it! the dot vanishes under his paw
+              Object.assign(L, { hidden: true, lock: true, hx: L.x, hy: L.y });
+              Object.assign(st, { ph: 'press', p0: now });
+            } else Object.assign(st, { ph: 'pin', p0: now });
+          }
+        } else if (st.ph === 'press') {
+          mode = 'press';
+          if (now - st.p0 > 800) Object.assign(st, { ph: 'lift', p0: now });
+        } else if (st.ph === 'lift') {
+          mode = 'lift';
+          if (now - st.p0 > 1300) {
+            L.lock = false;
+            Object.assign(st, { ph: 'huh', p0: now, flips: 0 });
+            this.fx('huh', x + (face === 'right' ? 116 : 34), y + 2);
+          }
+        } else if (st.ph === 'huh') {
+          mode = 'stand';
+          if (!L.hidden) st.ph = 'chase';
+          else if (now - st.p0 > 1300) { face = face === 'right' ? 'left' : 'right'; st.p0 = now; }
         } else if (st.ph === 'pin') {
           mode = 'swat';
           if (now - st.p0 > 450) Object.assign(st, { ph: 'look', p0: now, lx: L.x, ly: L.y });
@@ -1100,6 +1126,7 @@ class Gift extends Component {
       grab: this._grab || (this._grab = (e) => this.grabLaser(e)),
       putAway: this._putAway || (this._putAway = () => this.endLaser()),
       laserOn: !!(c && this._laser),
+      dotOn: !!(c && this._laser && !this._laser.hidden),
       againVis: c && this._laser ? 'hidden' : 'visible',
       dotL: this._laser ? this._laser.x.toFixed(1) + 'px' : '0px',
       dotT: this._laser ? this._laser.y.toFixed(1) + 'px' : '0px',
@@ -1300,7 +1327,7 @@ Gift.prototype.render = function () {
           <span style="position: absolute; left: 23px; top: 0; width: 19px; height: 13px; border-radius: 9px 9px 7px 7px; background: #edad4a; box-shadow: inset 0 -3px 0 #d1903b"></span>
         </div>
       ` : null}
-      ${v.fx.map((f) => html`<span key=${f.id} class=${'fx fx-' + f.kind} style="left: ${f.x}px; top: ${f.y}px; --dx: ${f.dx}px">${f.kind === 'heart' ? '\u2665' : f.kind === 'achoo' ? 'achoo!' : f.kind === 'name' ? 'Meet Claude' : ''}</span>`)}
+      ${v.fx.map((f) => html`<span key=${f.id} class=${'fx fx-' + f.kind} style="left: ${f.x}px; top: ${f.y}px; --dx: ${f.dx}px">${f.kind === 'heart' ? '\u2665' : f.kind === 'achoo' ? 'achoo!' : f.kind === 'name' ? 'Meet Claude' : f.kind === 'huh' ? '?' : ''}</span>`)}
       ${v.zzOn ? html`
         <div style="position: absolute; left: 0; top: 0; width: 1px; height: 1px; transform: ${v.zzT}">
           <span class="zz" style="left: 0; top: 0; font-size: 17px; animation-delay: 0s">z</span>
@@ -1344,7 +1371,7 @@ Gift.prototype.render = function () {
           <span class="dot"></span>
         </button>
       ` : null}
-      ${v.laserOn ? html`<span class="dot" style="left: ${v.dotL}; top: ${v.dotT}"></span>` : null}
+      ${v.dotOn ? html`<span class="dot" style="left: ${v.dotL}; top: ${v.dotT}"></span>` : null}
     </div>
   </div>
 
