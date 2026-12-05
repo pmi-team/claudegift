@@ -59,7 +59,7 @@ return { html: fe, render: M, Component: d };
 
 // stage, dx from center, rest height above the floor, w, h, rest angle, kind
 const PILE = [
-  [1, -190, 2, 54, 30, -10, 'rib'], [1, 178, 4, 50, 28, 160, 'rib'], [1, 46, 0, 44, 26, 20, 'rib'],
+  [1, 40, 0, 104, 54, -4, 'rib'],
   [2, -330, 0, 44, 44, 0, 'ball'],
   [2, -245, 0, 58, 48, -12, 'scrap'], [2, -196, 4, 52, 44, 20, 'scrap'], [2, -150, 0, 62, 50, 6, 'scrap'], [2, -214, 36, 50, 42, -24, 'scrap'],
   [3, 150, 0, 64, 52, 10, 'scrap'], [3, 202, 6, 56, 46, -16, 'scrap'], [3, 250, 0, 60, 50, 28, 'scrap'], [3, 214, 40, 48, 40, -6, 'scrap'],
@@ -141,14 +141,14 @@ class Gift extends Component {
       const w = w0 * ks, h = h0 * ks, b = b0 * ks;
       const tx = kind === 'ball' ? Math.max(6, W / 2 + dx * kp - w / 2) : W / 2 + dx * kp - w / 2;
       const restY = ground - b - h;
-      const x0 = gx + (ORIGIN_X[stage] + (rnd(i, 1) - 0.5) * 80) * k - w / 2;
-      const y0 = gy + (120 + rnd(i, 2) * 150) * k - h / 2;
+      const x0 = kind === 'rib' ? gx + 180 * k - w / 2 : gx + (ORIGIN_X[stage] + (rnd(i, 1) - 0.5) * 80) * k - w / 2;
+      const y0 = kind === 'rib' ? gy + 98 * k - h / 2 : gy + (120 + rnd(i, 2) * 150) * k - h / 2;
       const vy = -(420 + rnd(i, 3) * 380);
       const t = (-vy + Math.sqrt(vy * vy + 2 * G * Math.max(40, restY - y0))) / G;
       const piece = {
         i, kind, w, h, r, gy: restY,
         x: x0, y: y0, vx: (tx - x0) / t, vy,
-        rot: (rnd(i, 4) - 0.5) * 60, vr: (rnd(i, 5) < 0.5 ? -1 : 1) * (240 + rnd(i, 6) * 420),
+        rot: kind === 'rib' ? 0 : (rnd(i, 4) - 0.5) * 60, vr: kind === 'rib' ? 160 : (rnd(i, 5) < 0.5 ? -1 : 1) * (240 + rnd(i, 6) * 420),
         start: now + rnd(i, 7) * 180, grounded: false, settled: false,
         clip: kind === 'rib' ? 'none' : crumple(i, kind === 'ball'),
         cls: kind === 'rib' ? 'rib' : (kind === 'ball' ? 'ball' : 'scrap') + ' cr' + (i % 3)
@@ -479,7 +479,8 @@ class Gift extends Component {
       } else {
         p.vx *= Math.pow(0.02, dt);
         p.x += p.vx * dt;
-        const rest = Math.round((p.rot - p.r) / 180) * 180 + p.r;
+        const turn = p.kind === 'rib' ? 360 : 180;   // the ribbon lands bow side up
+        const rest = Math.round((p.rot - p.r) / turn) * turn + p.r;
         p.rot += (rest - p.rot) * Math.min(1, 9 * dt);
         if (Math.abs(p.vx) < 4 && Math.abs(rest - p.rot) < 0.5) {
           p.rot = rest;
@@ -598,7 +599,7 @@ class Gift extends Component {
       headO: opened ? 0 : 1,
       sceneShift: opened ? Math.round(-112 * (this._k || 1)) + 'px' : '0px',
       topPad: opened ? '70px' : 'clamp(28px, 6vw, 48px)',
-      ribbonT: flyOff(step >= 1, 'translateY(-40px) scale(0.6)'),
+      ribbonT: flyOff(step >= 1, 'translateY(-18px)'),
       ribbonO: step >= 1 ? 0 : 1,
       clip1: this._clips.c1,
       clip2: this._clips.c2,
@@ -696,11 +697,37 @@ Gift.prototype.render = function () {
           </div>
 
           <div style="position: absolute; left: 0; top: 0; width: 360px; height: 360px; transition: transform 380ms cubic-bezier(.3,.7,.3,1), opacity 300ms; transform: ${v.ribbonT}; opacity: ${v.ribbonO}">
-            <div style="position: absolute; left: 166px; top: 104px; width: 28px; height: 226px; background: #ffffff"></div>
-            <div style="position: absolute; left: 18px; top: 214px; width: 324px; height: 28px; background: #ffffff"></div>
-            <div style="position: absolute; left: 96px; top: 56px; width: 80px; height: 44px; box-sizing: border-box; border: 9px solid #ffffff; border-radius: 9999px; transform: rotate(-26deg)"></div>
-            <div style="position: absolute; left: 184px; top: 56px; width: 80px; height: 44px; box-sizing: border-box; border: 9px solid #ffffff; border-radius: 9999px; transform: rotate(26deg)"></div>
-            <div style="position: absolute; left: 164px; top: 82px; width: 32px; height: 28px; border-radius: 8px; background: #ffffff; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.18)"></div>
+            <svg viewBox="0 0 360 360" width="360" height="360" style="position: absolute; left: 0; top: 0; overflow: visible; filter: drop-shadow(0 2px 2.5px rgba(70, 0, 0, 0.35))">
+              <defs>
+                <linearGradient id="ribV" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#d3d8de"></stop><stop offset="0.16" stop-color="#ffffff"></stop><stop offset="0.42" stop-color="#eef1f4"></stop><stop offset="0.68" stop-color="#ffffff"></stop><stop offset="1" stop-color="#cdd3da"></stop></linearGradient>
+                <linearGradient id="ribH" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d3d8de"></stop><stop offset="0.16" stop-color="#ffffff"></stop><stop offset="0.42" stop-color="#eef1f4"></stop><stop offset="0.68" stop-color="#ffffff"></stop><stop offset="1" stop-color="#cdd3da"></stop></linearGradient>
+                <linearGradient id="ribCrossL" x1="1" y1="0" x2="0" y2="0"><stop offset="0" stop-color="#8a96a3" stop-opacity="0.45"></stop><stop offset="1" stop-color="#8a96a3" stop-opacity="0"></stop></linearGradient>
+                <linearGradient id="ribCrossR" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8a96a3" stop-opacity="0.45"></stop><stop offset="1" stop-color="#8a96a3" stop-opacity="0"></stop></linearGradient>
+                <linearGradient id="loopL" x1="1" y1="0.6" x2="0" y2="0.3"><stop offset="0" stop-color="#e4e8ec"></stop><stop offset="0.35" stop-color="#ffffff"></stop><stop offset="0.8" stop-color="#f3f5f7"></stop><stop offset="1" stop-color="#d9dee4"></stop></linearGradient>
+                <linearGradient id="loopR" x1="0" y1="0.6" x2="1" y2="0.3"><stop offset="0" stop-color="#e4e8ec"></stop><stop offset="0.35" stop-color="#ffffff"></stop><stop offset="0.8" stop-color="#f3f5f7"></stop><stop offset="1" stop-color="#d9dee4"></stop></linearGradient>
+                <linearGradient id="loopIn" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a9b3be"></stop><stop offset="1" stop-color="#d7dce2"></stop></linearGradient>
+                <linearGradient id="tail" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#dde2e7"></stop><stop offset="0.45" stop-color="#ffffff"></stop><stop offset="1" stop-color="#c9d0d8"></stop></linearGradient>
+                <linearGradient id="ribLid" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5a6673" stop-opacity="0.35"></stop><stop offset="1" stop-color="#5a6673" stop-opacity="0"></stop></linearGradient>
+                <radialGradient id="knot" cx="0.42" cy="0.35" r="0.75"><stop offset="0" stop-color="#ffffff"></stop><stop offset="0.6" stop-color="#eef1f4"></stop><stop offset="1" stop-color="#bfc7d0"></stop></radialGradient>
+              </defs>
+              <rect x="18" y="214" width="324" height="28" fill="url(#ribH)"></rect>
+              <rect x="158" y="214" width="8" height="28" fill="url(#ribCrossL)"></rect>
+              <rect x="194" y="214" width="8" height="28" fill="url(#ribCrossR)"></rect>
+              <rect x="166" y="104" width="28" height="226" fill="url(#ribV)"></rect>
+              <rect x="166" y="152" width="28" height="8" fill="url(#ribLid)"></rect>
+              <path d="M214 160 C 206 144, 198 128, 189 110" fill="none" stroke="#c3cad2" stroke-width="1.2" stroke-linecap="round" opacity="0.8"></path>
+              <path d="M174 104 C 164 122, 150 144, 136 166 L 149 161 L 153 176 C 164 152, 176 128, 186 108 Z" fill="url(#tail)"></path>
+              <path d="M184 106 C 196 126, 208 150, 220 174 L 225 159 L 238 163 C 224 140, 208 120, 194 103 Z" fill="url(#tail)"></path>
+              <path d="M150 140 C 158 128, 166 116, 175 106" fill="none" stroke="#c3cad2" stroke-width="1.2" stroke-linecap="round" opacity="0.8"></path>
+              <path d="M172 98 C 156 76, 128 54, 110 60 C 96 65, 98 84, 112 94 C 128 105, 152 106, 172 106 Z" fill="url(#loopL)"></path>
+              <path d="M166 98 C 150 84, 130 72, 120 74 C 113 76, 114 84, 122 90 C 134 98, 152 100, 166 101 Z" fill="url(#loopIn)"></path>
+              <path d="M188 98 C 204 76, 232 54, 250 60 C 264 65, 262 84, 248 94 C 232 105, 208 106, 188 106 Z" fill="url(#loopR)"></path>
+              <path d="M194 98 C 210 84, 230 72, 240 74 C 247 76, 246 84, 238 90 C 226 98, 208 100, 194 101 Z" fill="url(#loopIn)"></path>
+              <path d="M170 103 C 150 102, 128 98, 112 90" fill="none" stroke="#c7ced6" stroke-width="1.2" stroke-linecap="round"></path>
+              <path d="M190 103 C 210 102, 232 98, 248 90" fill="none" stroke="#c7ced6" stroke-width="1.2" stroke-linecap="round"></path>
+              <path d="M168 88 C 175 84, 185 84, 192 88 C 196 95, 196 104, 192 110 C 185 114, 175 114, 168 110 C 164 103, 164 95, 168 88 Z" fill="url(#knot)"></path>
+              <path d="M172 90 C 170 97, 170 104, 172 109 M 188 90 C 190 97, 190 104, 188 109" fill="none" stroke="#b7c0ca" stroke-width="1.3" stroke-linecap="round" opacity="0.9"></path>
+            </svg>
           </div>
         </div>
       </div></div>
@@ -761,7 +788,19 @@ Gift.prototype.render = function () {
       ${v.pieces.map((p) => html`
         <div style="position: absolute; left: 0; top: 0; width: ${p.w}px; height: ${p.h}px; transform: ${p.t}; filter: drop-shadow(0 3px 3px rgba(0, 12, 20, 0.45)); will-change: transform">
           <div class=${p.hit} style="width: 100%; height: 100%">
-            <div class=${p.kind} style="width: 100%; height: 100%; clip-path: ${p.clip}; transform: rotate(${p.rot}deg)"></div>
+            ${p.kind === 'rib' ? html`
+              <svg viewBox="0 0 104 54" width="100%" height="100%" style="display: block; overflow: visible; transform: rotate(${p.rot}deg)">
+                <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M4 46 C 12 30, 26 50, 36 38 C 44 28, 40 18, 30 22 C 22 26, 30 40, 44 40 C 60 40, 66 30, 74 34 C 84 38, 78 50, 90 46 C 96 44, 99 38, 100 33" stroke="#c4ccd5" stroke-width="8.5"></path>
+                  <path d="M4 46 C 12 30, 26 50, 36 38 C 44 28, 40 18, 30 22 C 22 26, 30 40, 44 40 C 60 40, 66 30, 74 34 C 84 38, 78 50, 90 46 C 96 44, 99 38, 100 33" stroke="#fbfcfd" stroke-width="5.5"></path>
+                  <path d="M52 30 C 44 16, 30 8, 26 15 C 23 21, 36 28, 52 30 Z M 54 30 C 62 14, 78 8, 81 16 C 83 22, 70 29, 54 30 Z" fill="#f6f8fa" stroke="#c4ccd5" stroke-width="1.6"></path>
+                  <path d="M50 28 C 42 20, 34 16, 31 18 M 56 28 C 64 20, 72 16, 76 18" stroke="#b9c2cc" stroke-width="1.4"></path>
+                  <path d="M52 30 C 50 38, 46 44, 42 50 M 54 30 C 58 38, 62 43, 68 48" stroke="#c4ccd5" stroke-width="6"></path>
+                  <path d="M52 30 C 50 38, 46 44, 42 50 M 54 30 C 58 38, 62 43, 68 48" stroke="#fbfcfd" stroke-width="3.5"></path>
+                </g>
+                <ellipse cx="53" cy="30" rx="5.5" ry="5" fill="#eef1f4" stroke="#bcc5cf" stroke-width="1.3"></ellipse>
+              </svg>
+            ` : html`<div class=${p.kind} style="width: 100%; height: 100%; clip-path: ${p.clip}; transform: rotate(${p.rot}deg)"></div>`}
           </div>
         </div>
       `)}
