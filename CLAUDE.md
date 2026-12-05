@@ -33,7 +33,7 @@ Anyone with the link can open it; the repo is public. Kevin already started a re
 4. Get the link: `gh api repos/pmi-team/claudegift/pages --jq .html_url`
    Expected: https://pmi-team.github.io/claudegift/. The first build takes 1 to 2 minutes; check
    `gh api repos/pmi-team/claudegift/pages/builds/latest --jq .status` until it says `built`.
-5. Open the link and confirm it loads (the red present and "a little something for you" heading).
+5. Open the link and confirm it loads (the red present and "a little something to make work easier" heading).
 
 ### Option B: Google Apps Script web app (only people at the 4As can open it)
 Anyone signed in with a 4As Google account can open it; everyone else gets a Google sign-in wall. Free, no tracking.
